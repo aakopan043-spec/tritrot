@@ -3,181 +3,191 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TRITROT Messenger</title>
+  <title>TRITROT</title>
   <style>
     :root {
-      --bg-main: #0f0a0a;
-      --bg-sidebar: #171010;
-      --bg-chat: #120c0c;
-      --bg-panel: #1f1414;
-      --bg-hover: #2a1a1a;
-      --accent-red: #ff2a2a;
-      --accent-orange: #ff6a00;
-      --grad: linear-gradient(135deg, #ff2a2a, #ff7700);
-      --msg-out: linear-gradient(135deg, #b81d1d, #d95300);
-      --msg-in: #221616;
-      --text-main: #ffffff;
-      --text-muted: #a38a8a;
+      --bg: #0e0909;
+      --surface: #170f0f;
+      --surface-2: #211515;
+      --hover: #2b1b1b;
+      --red: #ff2424;
+      --orange: #ff6b00;
+      --grad: linear-gradient(135deg, #ff2424 0%, #ff7300 100%);
+      --out-bubble: linear-gradient(135deg, #c71f1f 0%, #e05600 100%);
+      --in-bubble: #221616;
+      --text: #ffffff;
+      --muted: #9e8282;
       --border: #2e1d1d;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg-main); color: var(--text-main); height: 100dvh; overflow: hidden; display: flex; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
 
-    /* Экран входа и регистрации */
+    /* Экран регистрации с прокруткой */
     #auth-screen {
-      position: fixed; inset: 0; background: var(--bg-main); z-index: 100;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+      position: fixed; inset: 0; background: radial-gradient(circle at top, #291010 0%, #0e0909 65%);
+      z-index: 100; overflow-y: auto; display: flex; flex-direction: column; align-items: center;
+      padding: 32px 20px 40px;
     }
-    .logo-box {
-      width: 88px; height: 88px; border-radius: 24px; background: var(--grad);
+    .logo-wrap {
+      width: 84px; height: 84px; border-radius: 24px; background: var(--grad);
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 10px 30px rgba(255, 68, 0, 0.4); margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(255, 60, 0, 0.45); margin-bottom: 14px; flex-shrink: 0;
     }
-    .auth-title { font-size: 28px; font-weight: 800; letter-spacing: 2px; margin-bottom: 6px; }
-    .auth-sub { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; text-align: center; }
-    .auth-tabs {
-      display: flex; width: 100%; max-width: 320px; background: var(--bg-panel);
-      border-radius: 12px; padding: 4px; margin-bottom: 16px; border: 1px solid var(--border);
+    .app-title { font-size: 28px; font-weight: 900; letter-spacing: 2px; }
+    .app-sub { color: var(--muted); font-size: 13px; margin: 4px 0 20px; text-align: center; }
+    .auth-card {
+      width: 100%; max-width: 340px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .auth-switch {
+      display: flex; background: var(--bg); border-radius: 12px; padding: 4px; margin-bottom: 14px;
     }
     .auth-tab {
-      flex: 1; text-align: center; padding: 10px; font-size: 14px; font-weight: 700;
-      border-radius: 9px; cursor: pointer; color: var(--text-muted); transition: 0.2s;
+      flex: 1; text-align: center; padding: 9px; font-size: 14px; font-weight: 700;
+      border-radius: 9px; cursor: pointer; color: var(--muted);
     }
     .auth-tab.active { background: var(--grad); color: #fff; }
-    .auth-input {
-      width: 100%; max-width: 320px; padding: 14px 16px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--bg-panel); color: #fff;
-      font-size: 15px; margin-bottom: 12px; outline: none;
+    .field {
+      width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-2); color: #fff; font-size: 15px; margin-bottom: 10px; outline: none;
     }
-    .auth-input:focus { border-color: var(--accent-orange); }
-    .auth-error { color: #ff4d4d; font-size: 13px; margin-bottom: 12px; min-height: 18px; text-align: center; }
-    .btn-primary {
-      width: 100%; max-width: 320px; padding: 14px; border-radius: 12px; border: none;
-      background: var(--grad); color: #fff; font-size: 16px; font-weight: 700;
-      cursor: pointer; box-shadow: 0 4px 15px rgba(255, 60, 0, 0.35);
+    .field:focus { border-color: var(--orange); }
+    .err-msg { color: #ff5252; font-size: 12px; min-height: 16px; margin-bottom: 8px; text-align: center; }
+    .main-btn {
+      width: 100%; padding: 14px; border-radius: 12px; border: none; background: var(--grad);
+      color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 65, 0, 0.4);
     }
-    .btn-primary:active { transform: scale(0.98); }
 
-    /* Основной макет */
-    .sidebar { width: 340px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; height: 100%; }
-    .sidebar-header {
-      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid var(--border);
+    /* Основной контейнер приложения */
+    .app { display: flex; height: 100dvh; width: 100%; }
+    .left-col { width: 360px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; height: 100%; }
+
+    /* Шапка в стиле Telegram */
+    .top-bar {
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface); border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: 1px; }
-    .mini-logo { width: 32px; height: 32px; border-radius: 9px; background: var(--grad); display: flex; align-items: center; justify-content: center; }
-    .profile-btn { background: var(--bg-panel); border: 1px solid var(--border); color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 13px; cursor: pointer; }
-
-    .tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--bg-sidebar); }
-    .tab { flex: 1; text-align: center; padding: 10px 4px; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; }
-    .tab.active { color: var(--accent-orange); border-bottom-color: var(--accent-orange); }
-
-    .chat-list { flex: 1; overflow-y: auto; }
-    .chat-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.02); }
-    .chat-item:hover, .chat-item.active { background: var(--bg-hover); }
-    .avatar {
-      width: 48px; height: 48px; border-radius: 50%; background: var(--grad);
-      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0;
+    .brand-row { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; letter-spacing: 1px; }
+    .brand-icon { width: 32px; height: 32px; border-radius: 10px; background: var(--grad); display: flex; align-items: center; justify-content: center; }
+    .search-wrap { padding: 8px 14px; border-bottom: 1px solid var(--border); }
+    .search-input {
+      width: 100%; padding: 9px 14px; border-radius: 20px; border: none;
+      background: var(--surface-2); color: #fff; font-size: 14px; outline: none;
     }
-    .chat-info { flex: 1; min-width: 0; }
-    .chat-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
-    .chat-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .chat-time { font-size: 12px; color: var(--text-muted); }
-    .chat-last { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Окно чата */
-    .chat-area { flex: 1; display: flex; flex-direction: column; background: var(--bg-chat); height: 100%; position: relative; }
-    .chat-header {
-      padding: 12px 16px; background: var(--bg-sidebar); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; gap: 12px;
+    /* Папки чатов как в ТГ */
+    .folders { display: flex; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .folder {
+      padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 600;
+      color: var(--muted); cursor: pointer; white-space: nowrap; background: transparent;
     }
-    .back-btn { display: none; background: none; border: none; color: var(--accent-orange); font-size: 24px; cursor: pointer; padding-right: 6px; }
-    .header-info h3 { font-size: 16px; }
-    .header-info span { font-size: 12px; color: var(--accent-orange); }
+    .folder.active { background: rgba(255, 90, 0, 0.18); color: var(--orange); }
 
-    .messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-    .msg { max-width: 78%; padding: 10px 14px; border-radius: 16px; font-size: 14.5px; line-height: 1.4; }
-    .msg.in { align-self: flex-start; background: var(--msg-in); border-bottom-left-radius: 4px; }
-    .msg.out { align-self: flex-end; background: var(--msg-out); border-bottom-right-radius: 4px; }
-    .msg-meta { font-size: 10px; opacity: 0.75; text-align: right; margin-top: 4px; }
-
-    /* NFT Карточка в чате */
-    .nft-card {
-      background: linear-gradient(145deg, #2b1212, #1a0b0b); border: 1px solid var(--accent-orange);
-      border-radius: 16px; padding: 14px; text-align: center; margin-top: 4px;
-      box-shadow: 0 0 20px rgba(255, 85, 0, 0.25);
+    /* Список чатов */
+    .list-area { flex: 1; overflow-y: auto; }
+    .chat-row {
+      display: flex; align-items: center; gap: 12px; padding: 11px 16px; cursor: pointer;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
     }
-    .nft-emoji { font-size: 46px; display: inline-block; animation: float 2.5s ease-in-out infinite; }
-    @keyframes float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
-    .nft-title { font-weight: 800; font-size: 15px; color: #ffae42; margin-top: 6px; }
-    .nft-num { display: inline-block; background: var(--grad); padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; margin-top: 4px; }
+    .chat-row:hover, .chat-row.active { background: var(--hover); }
+    .ava {
+      width: 50px; height: 50px; border-radius: 50%; background: var(--grad);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 19px; flex-shrink: 0; position: relative;
+    }
+    .online-dot {
+      width: 12px; height: 12px; border-radius: 50%; background: #00e676;
+      border: 2px solid var(--surface); position: absolute; bottom: 1px; right: 1px;
+    }
+    .row-mid { flex: 1; min-width: 0; }
+    .row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .row-name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 5px; }
+    .badge-ver { background: var(--grad); font-size: 10px; padding: 1px 5px; border-radius: 6px; }
+    .row-time { font-size: 12px; color: var(--muted); }
+    .row-bot { display: flex; justify-content: space-between; align-items: center; }
+    .row-msg { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .unread {
+      background: var(--grad); color: #fff; font-size: 11px; font-weight: 800;
+      padding: 2px 7px; border-radius: 12px; margin-left: 6px;
+    }
+
+    /* Нижнее меню как в мобильном Telegram */
+    .bottom-nav {
+      display: flex; border-top: 1px solid var(--border); background: var(--surface); padding: 6px 0;
+    }
+    .nav-btn {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; color: var(--muted); cursor: pointer; padding: 4px;
+    }
+    .nav-btn.active { color: var(--orange); font-weight: 700; }
+    .nav-ico { font-size: 20px; }
+
+    /* Экран переписки */
+    .chat-view { flex: 1; display: flex; flex-direction: column; background: var(--bg); height: 100%; }
+    .chat-top {
+      padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .back-arrow { display: none; background: none; border: none; color: var(--orange); font-size: 24px; cursor: pointer; padding-right: 4px; }
+    .chat-feed {
+      flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+      background-image: radial-gradient(rgba(255, 80, 0, 0.06) 1px, transparent 1px); background-size: 20px 20px;
+    }
+    .bubble {
+      max-width: 78%; padding: 9px 13px; border-radius: 16px; font-size: 14.5px; line-height: 1.4;
+      animation: fadeUp 0.18s ease;
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .bubble.in { align-self: flex-start; background: var(--in-bubble); border-bottom-left-radius: 4px; border: 1px solid var(--border); }
+    .bubble.out { align-self: flex-end; background: var(--out-bubble); border-bottom-right-radius: 4px; }
+    .b-time { font-size: 10px; opacity: 0.75; text-align: right; margin-top: 3px; }
+
+    /* Анимированный NFT-подарок */
+    .nft-box {
+      background: linear-gradient(145deg, #2d1111, #170909); border: 1px solid var(--orange);
+      border-radius: 16px; padding: 14px; text-align: center; margin: 4px 0;
+      box-shadow: 0 0 22px rgba(255, 80, 0, 0.3);
+    }
+    .nft-anim { font-size: 50px; display: inline-block; animation: bounceGift 2.2s infinite ease-in-out; }
+    @keyframes bounceGift { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.08); } }
+    .nft-name { font-weight: 800; font-size: 15px; color: #ffb347; margin-top: 6px; }
+    .nft-id { display: inline-block; background: var(--grad); padding: 2px 9px; border-radius: 10px; font-size: 11px; font-weight: 800; margin-top: 4px; }
 
     /* Панель ввода */
-    .input-bar {
-      padding: 10px 12px; background: var(--bg-sidebar); border-top: 1px solid var(--border);
+    .composer {
+      padding: 8px 12px; background: var(--surface); border-top: 1px solid var(--border);
       display: flex; align-items: center; gap: 8px;
     }
-    .icon-btn {
-      width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--bg-panel);
-      color: var(--accent-orange); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    .circle-btn {
+      width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--surface-2);
+      color: var(--orange); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .msg-input {
+    .text-box {
       flex: 1; padding: 11px 16px; border-radius: 22px; border: 1px solid var(--border);
-      background: var(--bg-panel); color: #fff; font-size: 15px; outline: none;
+      background: var(--surface-2); color: #fff; font-size: 15px; outline: none;
     }
-    .send-btn {
+    .go-btn {
       width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--grad);
       color: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
 
-    /* Модалки */
-    .modal {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50;
-      display: none; align-items: flex-end; justify-content: center;
-    }
-    .modal.open { display: flex; }
-    .sheet {
-      background: var(--bg-sidebar); width: 100%; max-width: 480px; border-radius: 22px 22px 0 0;
-      border-top: 1px solid var(--accent-orange); padding: 20px; max-height: 82dvh; overflow-y: auto;
-    }
-    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .gift-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .gift-item {
-      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px;
+    /* Вкладки NFT-маркета и Профиля внутри левой панели */
+    .sub-page { padding: 16px; overflow-y: auto; flex: 1; display: none; }
+    .sub-page.active { display: block; }
+    .nft-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    .nft-card-item {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px;
       padding: 14px; text-align: center; cursor: pointer;
     }
-    .logout-btn {
-      width: 100%; margin-top: 18px; padding: 12px; border-radius: 12px;
-      border: 1px solid #ff2a2a; background: rgba(255,42,42,0.15); color: #ff6b6b; font-weight: 700; cursor: pointer;
+    .nft-card-item:active { border-color: var(--orange); transform: scale(0.97); }
+
+    /* Шторка выбора подарка в чате */
+    .drawer {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60;
+      display: none; align-items: flex-end; justify-content: center;
     }
+    .drawer.open { display: flex; }
+    .drawer-body {
+      background: var(--surface); width: 100%; max-width: 480px; border-radius: 22px 22px 0 0;
 
-    @media (max-width: 768px) {
-      .sidebar { width: 100%; }
-      .chat-area { position: fixed; inset: 0; transform: translateX(100%); transition: transform 0.25s ease; z-index: 20; }
-      .chat-area.mobile-open { transform: translateX(0); }
-      .back-btn { display: block; }
-    }
-  </style>
-</head>
-<body>
-
-  <!-- Экран Регистрации / Входа -->
-  <div id="auth-screen">
-    <div class="logo-box">
-      <svg width="52" height="52" viewBox="0 0 512 512">
-        <path d="M125 155 L387 155 L355 215 L286 215 L286 375 L226 395 L226 215 L157 215 Z" fill="#FFFFFF"/>
-        <polygon points="286,265 345,245 286,315" fill="#FFD6C2"/>
-      </svg>
-    </div>
-    <div class="auth-title">TRITROT</div>
-    <div class="auth-sub">Мессенджер с NFT-подарками</div>
-
-    <div class="auth-tabs">
-      <div class="auth-tab active" id="tab-reg" onclick="setAuthMode('reg')">Регистрация</div>
-      <div class="auth-tab" id="tab-login" onclick="setAuthMode('login')">Вход</div>
-    </div>
-
-    <input type="text" id="reg-name" class="auth-input" placeholder="Твоё имя (например, Алекс)" />
-    <input type="text" id="reg-username" class="auth-input" placeholder="Логин (@username)" />
-    <input type="password" id="reg-pass" class="auth-input" placeholder="Придумай пароль" />
-    <div class="auth-error" id="auth-error"></div>
+    
