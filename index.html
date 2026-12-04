@@ -14,7 +14,6 @@ body{background:#0f0909;color:#fff;height:100dvh;display:flex;overflow:hidden}
 .nick{font-size:12px;background:#241616;border:1px solid #ff6b00;color:#ff9e40;padding:5px 10px;border-radius:14px;cursor:pointer}
 .list{flex:1;overflow-y:auto}
 .it{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid #1f1414;cursor:pointer}
-.it:hover{background:#241616}
 .av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
 .win{flex:1;display:flex;flex-direction:column;background:#0d0808;height:100%}
 .top{padding:10px 14px;background:#160e0e;border-bottom:1px solid #2d1a1a;display:flex;align-items:center;gap:10px}
@@ -42,12 +41,12 @@ body{background:#0f0909;color:#fff;height:100dvh;display:flex;overflow:hidden}
   <div class="list" id="ls"></div>
 </div>
 <div class="win" id="wn">
-  <div class="top"><button class="bk" onclick="wn.classList.remove('on')">←</button><div class="av g" style="width:38px;height:38px" id="ca">T</div><div><b id="cn">Общий чат TRITROT</b><div style="font-size:12px;color:#00e676" id="st">● подключение...</div></div></div>
+  <div class="top"><button class="bk" onclick="wn.classList.remove('on')">←</button><div class="av g" style="width:38px;height:38px" id="ca">T</div><div><b id="cn">Общий чат TRITROT</b><div style="font-size:12px;color:#00e676" id="st">● онлайн (Firebase)</div></div></div>
   <div class="fd" id="fd"></div>
-  <div class="bar"><button class="btn" style="background:#241616" onclick="pp.classList.add('on')">🎁</button><input class="inp" id="ip" placeholder="Написать всем..." onkeypress="if(event.key==='Enter')sn()"><button class="btn g" onclick="sn()">➤</button></div>
+  <div class="bar"><button class="btn" style="background:#241616" onclick="pp.classList.add('on')">🎁</button><input class="inp" id="ip" placeholder="Написать всем..."><button class="btn g" onclick="sn()">➤</button></div>
 </div>
 <div class="pop" id="pp" onclick="if(event.target===this)pp.classList.remove('on')">
-  <div class="sh"><div style="display:flex;justify-content:space-between"><b>🎁 Отправить NFT-подарок</b><b style="color:#ff6b00;cursor:pointer" onclick="pp.classList.remove('on')">Закрыть</b></div>
+  <div class="sh"><div style="display:flex;justify-content:space-between"><b>🎁 NFT-подарки</b><b style="color:#ff6b00;cursor:pointer" onclick="pp.classList.remove('on')">Закрыть</b></div>
   <div class="gr">
     <div class="cd" onclick="gf('🔥','Огненный Феникс')"><div style="font-size:36px">🔥</div><b>Огненный Феникс</b></div>
     <div class="cd" onclick="gf('👑','Корона TRITROT')"><div style="font-size:36px">👑</div><b>Корона TRITROT</b></div>
@@ -56,19 +55,19 @@ body{background:#0f0909;color:#fff;height:100dvh;display:flex;overflow:hidden}
   </div></div>
 </div>
 <script>
-const DB="https://firebasedatabase.app";
+const DB="https://firebaseio.com";
 const rooms=[{id:"global",n:"Общий чат TRITROT",a:"T",s:"Живой чат всех пользователей"},{id:"vip",n:"VIP Клуб TRITROT",a:"V",s:"Закрытая комната"},{id:"nft",n:"NFT Обменник",a:"🎁",s:"Дарим и хвастаемся NFT"}];
 let cur="global",me=localStorage.getItem("tr_nick")||"Артём_"+Math.floor(10+Math.random()*89),cache=[];
 nb.innerText="👤 "+me;
-function setNick(){const n=prompt("Введи своё имя для чата:",me);if(n&&n.trim()){me=n.trim();localStorage.setItem("tr_nick",me);nb.innerText="👤 "+me}}
-function rc(){ls.innerHTML=rooms.map(r=>`<div class="it" onclick="oc('${r.id}')"><div class="av g">${r.a}</div><div><b>${r.n}</b><div style="font-size:13px;color:#997a7a">${r.s}</div></div></div>`).join("")}
+function setNick(){const n=prompt("Твоё имя:",me);if(n&&n.trim()){me=n.trim();localStorage.setItem("tr_nick",me);nb.innerText="👤 "+me}}
+ls.innerHTML=rooms.map(r=>`<div class="it" onclick="oc('${r.id}')"><div class="av g">${r.a}</div><div><b>${r.n}</b><div style="font-size:13px;color:#997a7a">${r.s}</div></div></div>`).join("");
 function oc(id){cur=id;const r=rooms.find(x=>x.id===id);ca.innerText=r.a;cn.innerText=r.n;wn.classList.add("on");load()}
-function draw(arr){fd.innerHTML=arr.length?arr.map(m=>{const o=m.u===me;return m.g?`<div class="m ${o?'out':'in'}"><div class="au">${m.u}</div>NFT-подарок:<div class="nft"><div style="font-size:40px">${m.g.e}</div><b>${m.g.n}</b><div style="font-size:11px;color:#ff6b00">${m.g.id}</div></div></div>`:`<div class="m ${o?'out':'in'}"><div class="au">${m.u}</div>${m.x}</div>`}).join(""):"<div style='text-align:center;color:#997a7a;margin-top:20px'>Напиши первое сообщение!</div>";fd.scrollTop=fd.scrollHeight}
-async function load(){try{const r=await fetch(`${DB}/${cur}.json`);if(!r.ok)throw new Error(r.status);const j=await r.json();cache=j?Object.values(j):[];st.innerText="● онлайн (Firebase)";st.style.color="#00e676";draw(cache)}catch(e){st.innerText="⚠ Ошибка: "+e.message;st.style.color="#ff4d4d"}}
-async function sendData(obj){cache.push(obj);draw(cache);try{const r=await fetch(`${DB}/${cur}.json`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)});if(!r.ok)alert("Ошибка записи "+r.status);load()}catch(e){alert("Нет связи: "+e.message)}}
+function draw(arr){fd.innerHTML=arr.length?arr.map(m=>{const o=m.u===me;return m.g?`<div class="m ${o?'out':'in'}"><div class="au">${m.u}</div>NFT-подарок:<div class="nft"><div style="font-size:40px">${m.g.e}</div><b>${m.g.n}</b><div style="font-size:11px;color:#ff6b00">${m.g.id}</div></div></div>`:`<div class="m ${o?'out':'in'}"><div class="au">${m.u}</div>${m.x}</div>`}).join(""):"<div style='text-align:center;color:#997a7a;margin-top:20px'>Чат пуст. Напиши первым!</div>";fd.scrollTop=fd.scrollHeight}
+async function load(){try{const r=await fetch(`${DB}/${cur}.json`);const j=await r.json();cache=j?Object.values(j):[];draw(cache)}catch(e){st.innerText="⚠ "+e.message}}
+async function sendData(obj){cache.push(obj);draw(cache);await fetch(`${DB}/${cur}.json`,{method:"POST",body:JSON.stringify(obj)});load()}
 function sn(){if(!ip.value.trim())return;const t=ip.value.trim();ip.value="";sendData({u:me,x:t})}
 function gf(e,n){pp.classList.remove("on");sendData({u:me,g:{e,n,id:"#"+Math.floor(1000+Math.random()*9000)}})}
-rc();load();setInterval(load,2500);
+load();setInterval(load,2500);
 </script>
 </body>
 </html>
