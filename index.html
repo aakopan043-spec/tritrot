@@ -11,20 +11,19 @@ body{background:#0f0909;color:#fff;height:100dvh;display:flex;overflow:hidden}
 .sb{width:100%;max-width:360px;background:#160e0e;border-right:1px solid #2d1a1a;display:flex;flex-direction:column;height:100%}
 .hd{padding:14px;border-bottom:1px solid #2d1a1a;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:19px}
 .lg{width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;margin-right:8px}
-.tabs{display:flex;border-bottom:1px solid #2d1a1a;font-size:13px;color:#997a7a}
-.tab{flex:1;text-align:center;padding:10px;cursor:pointer;font-weight:700}
-.tab.on{color:#ff6b00;border-bottom:2px solid #ff6b00}
+.nick{font-size:12px;background:#241616;border:1px solid #ff6b00;color:#ff9e40;padding:5px 10px;border-radius:14px;cursor:pointer}
 .list{flex:1;overflow-y:auto}
-.it{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #1f1414;cursor:pointer}
+.it{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid #1f1414;cursor:pointer}
 .it:hover{background:#241616}
 .av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
 .win{flex:1;display:flex;flex-direction:column;background:#0d0808;height:100%}
 .top{padding:10px 14px;background:#160e0e;border-bottom:1px solid #2d1a1a;display:flex;align-items:center;gap:10px}
 .bk{display:none;background:none;border:none;color:#ff6b00;font-size:24px;cursor:pointer}
 .fd{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
-.m{max-width:78%;padding:10px 14px;border-radius:16px;font-size:14px}
-.in{align-self:flex-start;background:#211414}
+.m{max-width:80%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.35}
+.in{align-self:flex-start;background:#211414;border:1px solid #301d1d}
 .out{align-self:flex-end;background:linear-gradient(135deg,#c91e1e,#e65c00)}
+.au{font-size:11px;font-weight:700;color:#ff9e40;margin-bottom:3px}
 .nft{background:#1c0c0c;border:1px solid #ff6b00;border-radius:14px;padding:12px;text-align:center;margin-top:4px}
 .bar{padding:10px;background:#160e0e;border-top:1px solid #2d1a1a;display:flex;gap:8px}
 .btn{width:40px;height:40px;border-radius:50%;border:none;color:#fff;font-size:18px;cursor:pointer;flex-shrink:0}
@@ -39,17 +38,16 @@ body{background:#0f0909;color:#fff;height:100dvh;display:flex;overflow:hidden}
 </head>
 <body>
 <div class="sb">
-  <div class="hd"><div><span class="lg g">T</span>TRITROT</div><span style="font-size:12px;color:#ff6b00">● ONLINE</span></div>
-  <div class="tabs"><div class="tab on" onclick="st('all',this)">Все</div><div class="tab" onclick="st('p',this)">Личные</div><div class="tab" onclick="st('g',this)">Группы</div><div class="tab" onclick="st('c',this)">Каналы</div></div>
+  <div class="hd"><div><span class="lg g">T</span>TRITROT</div><button class="nick" id="nb" onclick="setNick()">👤 Ник</button></div>
   <div class="list" id="ls"></div>
 </div>
 <div class="win" id="wn">
-  <div class="top"><button class="bk" onclick="wn.classList.remove('on')">←</button><div class="av g" style="width:38px;height:38px" id="ca">T</div><div><b id="cn">TRITROT Official</b><div style="font-size:12px;color:#ff6b00" id="cs">Канал • 142K</div></div></div>
+  <div class="top"><button class="bk" onclick="wn.classList.remove('on')">←</button><div class="av g" style="width:38px;height:38px" id="ca">T</div><div><b id="cn">Общий чат TRITROT</b><div style="font-size:12px;color:#00e676">● онлайн (Firebase)</div></div></div>
   <div class="fd" id="fd"></div>
-  <div class="bar"><button class="btn" style="background:#241616" onclick="pp.classList.add('on')">🎁</button><input class="inp" id="ip" placeholder="Сообщение..." onkeypress="if(event.key==='Enter')sn()"><button class="btn g" onclick="sn()">➤</button></div>
+  <div class="bar"><button class="btn" style="background:#241616" onclick="pp.classList.add('on')">🎁</button><input class="inp" id="ip" placeholder="Написать всем..." onkeypress="if(event.key==='Enter')sn()"><button class="btn g" onclick="sn()">➤</button></div>
 </div>
 <div class="pop" id="pp" onclick="if(event.target===this)pp.classList.remove('on')">
-  <div class="sh"><div style="display:flex;justify-content:space-between"><b>🎁 NFT-подарки</b><b style="color:#ff6b00;cursor:pointer" onclick="pp.classList.remove('on')">Закрыть</b></div>
+  <div class="sh"><div style="display:flex;justify-content:space-between"><b>🎁 Отправить NFT-подарок</b><b style="color:#ff6b00;cursor:pointer" onclick="pp.classList.remove('on')">Закрыть</b></div>
   <div class="gr">
     <div class="cd" onclick="gf('🔥','Огненный Феникс')"><div style="font-size:36px">🔥</div><b>Огненный Феникс</b></div>
     <div class="cd" onclick="gf('👑','Корона TRITROT')"><div style="font-size:36px">👑</div><b>Корона TRITROT</b></div>
@@ -58,16 +56,18 @@ body{background:#0f0909;color:#fff;height:100dvh;display:flex;overflow:hidden}
   </div></div>
 </div>
 <script>
-const d=[{id:1,n:'TRITROT Official',t:'c',a:'T',s:'Канал • 142K',m:[{o:0,x:'Добро пожаловать в TRITROT! Пиши или дари NFT 🎁'}]},{id:2,n:'Алина',t:'p',a:'А',s:'в сети',m:[{o:0,x:'Привет! Тема огонь 🔥'}]},{id:3,n:'TRITROT Чат',t:'g',a:'Ч',s:'64 участника',m:[{o:0,x:'Кто выбил Корону?'}]}];
-let cur=1,tb='all';
-function rc(){ls.innerHTML=d.filter(c=>tb==='all'||c.t===tb).map(c=>{const l=c.m[c.m.length-1];return`<div class="it" onclick="oc(${c.id})"><div class="av g">${c.a}</div><div style="flex:1;min-width:0"><b>${c.n}</b><div style="font-size:13px;color:#997a7a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.g?'🎁 '+l.g.n:l.x}</div></div></div>`}).join('')}
-function oc(id){cur=id;const c=d.find(x=>x.id===id);ca.innerText=c.a;cn.innerText=c.n;cs.innerText=c.s;wn.classList.add('on');rf()}
-function st(t,e){tb=t;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));e.classList.add('on');rc()}
-function rf(){fd.innerHTML=d.find(x=>x.id===cur).m.map(m=>m.g?`<div class="m out">NFT-подарок:<div class="nft"><div style="font-size:40px">${m.g.e}</div><b>${m.g.n}</b><div style="font-size:11px;color:#ff6b00">${m.g.id}</div></div></div>`:`<div class="m ${m.o?'out':'in'}">${m.x}</div>`).join('');fd.scrollTop=fd.scrollHeight}
-function sn(){if(!ip.value.trim())return;const c=d.find(x=>x.id===cur);c.m.push({o:1,x:ip.value.trim()});ip.value='';rf();rc();setTimeout(()=>{c.m.push({o:0,x:'Огонь! 🔥 Работает!'});rf();rc()},500)}
-function gf(e,n){d.find(x=>x.id===cur).m.push({o:1,g:{e,n,id:'#'+Math.floor(1000+Math.random()*9000)}});pp.classList.remove('on');rf();rc()}
-rc();rf();
+const DB="https://firebaseio.com";
+const rooms=[{id:"global",n:"Общий чат TRITROT",a:"T",s:"Живой чат всех пользователей"},{id:"vip",n:"VIP Клуб TRITROT",a:"V",s:"Закрытая комната"},{id:"nft",n:"NFT Обменник",a:"🎁",s:"Дарим и хвастаемся NFT"}];
+let cur="global",me=localStorage.getItem("tr_nick")||"Артём_"+Math.floor(10+Math.random()*89);
+nb.innerText="👤 "+me;
+function setNick(){const n=prompt("Введи своё имя для чата:",me);if(n&&n.trim()){me=n.trim();localStorage.setItem("tr_nick",me);nb.innerText="👤 "+me}}
+function rc(){ls.innerHTML=rooms.map(r=>`<div class="it" onclick="oc('${r.id}')"><div class="av g">${r.a}</div><div><b>${r.n}</b><div style="font-size:13px;color:#997a7a">${r.s}</div></div></div>`).join("")}
+function oc(id){cur=id;const r=rooms.find(x=>x.id===id);ca.innerText=r.a;cn.innerText=r.n;wn.classList.add("on");load()}
+async function load(){try{const r=await fetch(`${DB}/${cur}.json`);const j=await r.json();const arr=j?Object.values(j):[];fd.innerHTML=arr.length?arr.map(m=>{const o=m.u===me;return m.g?`<div class="m ${o?'out':'in'}"><div class="au">${m.u}</div>NFT-подарок:<div class="nft"><div style="font-size:40px">${m.g.e}</div><b>${m.g.n}</b><div style="font-size:11px;color:#ff6b00">${m.g.id}</div></div></div>`:`<div class="m ${o?'out':'in'}"><div class="au">${m.u}</div>${m.x}</div>`}).join(""):"<div style='text-align:center;color:#997a7a;margin-top:20px'>Напиши первое сообщение!</div>";fd.scrollTop=fd.scrollHeight}catch(e){}}
+async function sendData(obj){await fetch(`${DB}/${cur}.json`,{method:"POST",body:JSON.stringify(obj)});load()}
+function sn(){if(!ip.value.trim())return;const t=ip.value.trim();ip.value="";sendData({u:me,x:t})}
+function gf(e,n){pp.classList.remove("on");sendData({u:me,g:{e,n,id:"#"+Math.floor(1000+Math.random()*9000)}})}
+rc();load();setInterval(load,2500);
 </script>
 </body>
 </html>
-
