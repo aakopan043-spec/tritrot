@@ -6,177 +6,109 @@
   <title>TRITROT</title>
   <script src="https://tailwindcss.com"></script>
   <style>
-    body { background: #0f0909; color: #fff; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f0909; color: #fff; font-family: system-ui, sans-serif; }
     .grad { background: linear-gradient(135deg, #ff2a2a, #ff7700); }
-    .bubble-out { background: linear-gradient(135deg, #c91e1e, #e65c00); }
-    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-    .nft-anim { animation: float 2s ease-in-out infinite; display: inline-block; }
+    .b-out { background: linear-gradient(135deg, #c91e1e, #e65c00); }
+    @keyframes fl { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .nft { animation: fl 2s ease-in-out infinite; display: inline-block; }
   </style>
 </head>
-<body class="h-[100dvh] flex overflow-hidden select-none">
+<body class="h-[100dvh] flex overflow-hidden">
 
-  <!-- Список чатов -->
-  <div id="list-screen" class="w-full md:w-[360px] bg-[#160e0e] border-r border-[#2d1a1a] flex flex-col h-full">
+  <div class="w-full md:w-[350px] bg-[#160e0e] border-r border-[#2d1a1a] flex flex-col h-full">
     <div class="p-3.5 border-b border-[#2d1a1a] flex items-center justify-between">
-      <div class="flex items-center gap-2.5 font-extrabold text-xl tracking-wider">
-        <div class="w-8 h-8 rounded-lg grad flex items-center justify-center shadow-lg shadow-orange-600/30">T</div>
+      <div class="flex items-center gap-2.5 font-extrabold text-xl">
+        <div class="w-8 h-8 rounded-lg grad flex items-center justify-center">T</div>
         TRITROT
       </div>
-      <span class="text-xs font-bold text-orange-400 bg-orange-500/10 px-2.5 py-1 rounded-full">● ONLINE</span>
+      <span class="text-xs font-bold text-orange-400">● ONLINE</span>
     </div>
-
-    <div class="p-2.5 border-b border-[#2d1a1a]">
-      <input id="search" oninput="renderChats()" placeholder="🔍 Поиск..." class="w-full bg-[#221515] text-sm px-4 py-2 rounded-full outline-none border border-[#362020] focus:border-orange-500" />
-    </div>
-
     <div class="flex border-b border-[#2d1a1a] text-xs font-bold text-stone-400">
       <button onclick="setTab('all',this)" class="tab flex-1 py-2.5 text-orange-500 border-b-2 border-orange-500">Все</button>
       <button onclick="setTab('private',this)" class="tab flex-1 py-2.5">Личные</button>
       <button onclick="setTab('group',this)" class="tab flex-1 py-2.5">Группы</button>
       <button onclick="setTab('channel',this)" class="tab flex-1 py-2.5">Каналы</button>
     </div>
-
     <div id="chats" class="flex-1 overflow-y-auto divide-y divide-white/5"></div>
   </div>
 
-  <!-- Окно чата -->
-  <div id="chat-screen" class="fixed inset-0 md:static flex-1 bg-[#0d0808] flex flex-col translate-x-full md:translate-x-0 transition-transform duration-200 z-20">
+  <div id="win" class="fixed inset-0 md:static flex-1 bg-[#0d0808] flex flex-col translate-x-full md:translate-x-0 transition-transform z-20">
     <div class="p-3 bg-[#160e0e] border-b border-[#2d1a1a] flex items-center gap-3">
-      <button onclick="closeChat()" class="md:hidden text-orange-500 text-2xl font-bold px-1">←</button>
-      <div id="c-ava" class="w-10 h-10 rounded-full grad flex items-center justify-center font-bold">T</div>
+      <button onclick="document.getElementById('win').classList.add('translate-x-full')" class="md:hidden text-orange-500 text-2xl font-bold px-1">←</button>
+      <div id="ca" class="w-10 h-10 rounded-full grad flex items-center justify-center font-bold">T</div>
       <div>
-        <div id="c-name" class="font-bold text-sm">TRITROT Official</div>
-        <div id="c-sub" class="text-xs text-orange-400">в сети</div>
+        <div id="cn" class="font-bold text-sm">TRITROT Official</div>
+        <div id="cs" class="text-xs text-orange-400">в сети</div>
       </div>
     </div>
-
     <div id="feed" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
-
     <div class="p-2.5 bg-[#160e0e] border-t border-[#2d1a1a] flex items-center gap-2">
-      <button onclick="toggleGifts(true)" class="w-10 h-10 rounded-full bg-[#241616] border border-[#3a2222] text-lg flex items-center justify-center">🎁</button>
-      <input id="inp" onkeypress="if(event.key==='Enter')send()" placeholder="Сообщение..." class="flex-1 bg-[#241616] border border-[#3a2222] rounded-full px-4 py-2.5 text-sm outline-none focus:border-orange-500" />
-      <button onclick="send()" class="w-10 h-10 rounded-full grad text-white font-bold flex items-center justify-center shadow-lg shadow-orange-600/30">➤</button>
+      <button onclick="tog(1)" class="w-10 h-10 rounded-full bg-[#241616] border border-[#3a2222] text-lg">🎁</button>
+      <input id="inp" onkeypress="if(event.key==='Enter')send()" placeholder="Сообщение..." class="flex-1 bg-[#241616] border border-[#3a2222] rounded-full px-4 py-2 text-sm outline-none" />
+      <button onclick="send()" class="w-10 h-10 rounded-full grad font-bold">➤</button>
     </div>
   </div>
 
-  <!-- Панель NFT подарков -->
-  <div id="gifts" onclick="if(event.target===this)toggleGifts(false)" class="fixed inset-0 bg-black/75 hidden items-end justify-center z-50">
+  <div id="gifts" onclick="if(event.target===this)tog(0)" class="fixed inset-0 bg-black/75 hidden items-end justify-center z-50">
     <div class="bg-[#160e0e] w-full max-w-md rounded-t-3xl border-t-2 border-orange-500 p-5">
-      <div class="flex justify-between items-center mb-4">
-        <h3 class="font-bold text-base">🎁 Отправить NFT-подарок</h3>
-        <button onclick="toggleGifts(false)" class="text-orange-400 text-sm font-bold">Закрыть</button>
-      </div>
+      <div class="flex justify-between mb-3"><h3 class="font-bold">🎁 NFT-подарки</h3><button onclick="tog(0)" class="text-orange-400 text-sm font-bold">Закрыть</button></div>
       <div class="grid grid-cols-2 gap-3 text-center">
-        <div onclick="sendGift('🔥','Огненный Феникс')" class="bg-[#221414] border border-[#382020] p-4 rounded-2xl active:scale-95 cursor-pointer">
-          <div class="text-4xl nft-anim">🔥</div><div class="font-bold text-sm text-amber-400 mt-2">Огненный Феникс</div><div class="text-[11px] text-stone-400">Mythic</div>
-        </div>
-        <div onclick="sendGift('👑','Корона TRITROT')" class="bg-[#221414] border border-[#382020] p-4 rounded-2xl active:scale-95 cursor-pointer">
-          <div class="text-4xl nft-anim">👑</div><div class="font-bold text-sm text-amber-400 mt-2">Корона TRITROT</div><div class="text-[11px] text-stone-400">Genesis</div>
-        </div>
-        <div onclick="sendGift('💎','Алый Кристалл')" class="bg-[#221414] border border-[#382020] p-4 rounded-2xl active:scale-95 cursor-pointer">
-          <div class="text-4xl nft-anim">💎</div><div class="font-bold text-sm text-amber-400 mt-2">Алый Кристалл</div><div class="text-[11px] text-stone-400">Legendary</div>
-        </div>
-        <div onclick="sendGift('🐉','Огненный Дракон')" class="bg-[#221414] border border-[#382020] p-4 rounded-2xl active:scale-95 cursor-pointer">
-          <div class="text-4xl nft-anim">🐉</div><div class="font-bold text-sm text-amber-400 mt-2">Огненный Дракон</div><div class="text-[11px] text-stone-400">Epic</div>
-        </div>
+        <div onclick="gift('🔥','Огненный Феникс')" class="bg-[#221414] border border-[#382020] p-3.5 rounded-2xl"><div class="text-4xl nft">🔥</div><div class="font-bold text-sm text-amber-400 mt-1">Огненный Феникс</div></div>
+        <div onclick="gift('👑','Корона TRITROT')" class="bg-[#221414] border border-[#382020] p-3.5 rounded-2xl"><div class="text-4xl nft">👑</div><div class="font-bold text-sm text-amber-400 mt-1">Корона TRITROT</div></div>
+        <div onclick="gift('💎','Алый Кристалл')" class="bg-[#221414] border border-[#382020] p-3.5 rounded-2xl"><div class="text-4xl nft">💎</div><div class="font-bold text-sm text-amber-400 mt-1">Алый Кристалл</div></div>
+        <div onclick="gift('🐉','Огненный Дракон')" class="bg-[#221414] border border-[#382020] p-3.5 rounded-2xl"><div class="text-4xl nft">🐉</div><div class="font-bold text-sm text-amber-400 mt-1">Огненный Дракон</div></div>
       </div>
     </div>
   </div>
 
   <script>
-    const data = [
-      { id:1, name:'TRITROT Official', type:'channel', ava:'T', sub:'Официальный канал • 142K', msgs:[{out:false, text:'Добро пожаловать в TRITROT! Напиши сообщение или нажми 🎁 для отправки NFT.', t:'16:40'}] },
-      { id:2, name:'Алина', type:'private', ava:'А', sub:'в сети', msgs:[{out:false, text:'Привет! Красно-оранжевый интерфейс просто пушка 🔥', t:'16:35'}] },
-      { id:3, name:'TRITROT Чат', type:'group', ava:'Ч', sub:'64 участника, 18 в сети', msgs:[{out:false, text:'Кто уже выбил Корону TRITROT?', t:'16:20'}] }
+    const d = [
+      { id:1, n:'TRITROT Official', t:'channel', a:'T', s:'Канал • 142K', m:[{o:0, x:'Добро пожаловать в TRITROT! Напиши сообщение или нажми 🎁', tm:'16:40'}] },
+      { id:2, n:'Алина', t:'private', a:'А', s:'в сети', m:[{o:0, x:'Привет! Красно-оранжевый стиль просто пушка 🔥', tm:'16:35'}] },
+      { id:3, n:'TRITROT Чат', t:'group', a:'Ч', s:'64 участника', m:[{o:0, x:'Кто уже выбил Корону TRITROT?', tm:'16:20'}] }
     ];
     let cur = 1, tab = 'all';
 
-    function renderChats() {
-      const q = document.getElementById('search').value.toLowerCase();
-      document.getElementById('chats').innerHTML = data
-        .filter(c => (tab==='all' || c.type===tab) && c.name.toLowerCase().includes(q))
-        .map(c => {
-          const last = c.msgs[c.msgs.length-1];
-          const txt = last ? (last.nft ? '🎁 NFT: ' + last.nft.n : last.text) : '';
-          return `<div onclick="openChat(${c.id})" class="flex items-center gap-3 p-3.5 cursor-pointer hover:bg-[#241616] ${c.id===cur?'bg-[#241616]':''}">
-            <div class="w-12 h-12 rounded-full grad flex items-center justify-center font-bold text-lg shrink-0">${c.ava}</div>
-            <div class="flex-1 min-w-0">
-              <div class="flex justify-between"><span class="font-bold text-sm">${c.name}</span><span class="text-xs text-stone-500">${last?last.t:''}</span></div>
-              <div class="text-xs text-stone-400 truncate mt-0.5">${txt}</div>
-            </div>
-          </div>`;
-        }).join('');
+    function rc() {
+      document.getElementById('chats').innerHTML = d.filter(c => tab==='all' || c.t===tab).map(c => {
+        const l = c.m[c.m.length-1];
+        return `<div onclick="oc(${c.id})" class="flex items-center gap-3 p-3.5 cursor-pointer ${c.id===cur?'bg-[#241616]':''}">
+          <div class="w-11 h-11 rounded-full grad flex items-center justify-center font-bold shrink-0">${c.a}</div>
+          <div class="flex-1 min-w-0"><div class="flex justify-between"><span class="font-bold text-sm">${c.n}</span><span class="text-xs text-stone-500">${l?l.tm:''}</span></div>
+          <div class="text-xs text-stone-400 truncate">${l?(l.g?'🎁 '+l.g.n:l.x):''}</div></div></div>`;
+      }).join('');
     }
 
-    function openChat(id) {
-      cur = id;
-      const c = data.find(x => x.id===id);
-      document.getElementById('c-ava').innerText = c.ava;
-      document.getElementById('c-name').innerText = c.name;
-      document.getElementById('c-sub').innerText = c.sub;
-      document.getElementById('chat-screen').classList.remove('translate-x-full');
-      renderChats(); renderFeed();
+    function oc(id) {
+      cur = id; const c = d.find(x => x.id===id);
+      document.getElementById('ca').innerText = c.a; document.getElementById('cn').innerText = c.n; document.getElementById('cs').innerText = c.s;
+      document.getElementById('win').classList.remove('translate-x-full'); rc(); rf();
     }
-
-    function closeChat() { document.getElementById('chat-screen').classList.add('translate-x-full'); }
 
     function setTab(t, el) {
-      tab = t;
-      document.querySelectorAll('.tab').forEach(x => x.className = 'tab flex-1 py-2.5');
-      el.className = 'tab flex-1 py-2.5 text-orange-500 border-b-2 border-orange-500';
-      renderChats();
+      tab = t; document.querySelectorAll('.tab').forEach(x => x.className = 'tab flex-1 py-2.5');
+      el.className = 'tab flex-1 py-2.5 text-orange-500 border-b-2 border-orange-500'; rc();
     }
 
-    function renderFeed() {
-      const c = data.find(x => x.id===cur);
+    function rf() {
       const f = document.getElementById('feed');
-      f.innerHTML = c.msgs.map(m => m.nft
-        ? `<div class="max-w-[78%] ${m.out?'ml-auto bubble-out':'bg-[#1f1313]'} p-3 rounded-2xl">
-            <div class="text-xs opacity-80 mb-1.5">Уникальный NFT-подарок:</div>
-            <div class="bg-[#1a0b0b] border border-orange-500 rounded-xl p-3 text-center shadow-lg shadow-orange-600/20">
-              <div class="text-4xl nft-anim">${m.nft.e}</div>
-              <div class="font-bold text-sm text-amber-400 mt-1">${m.nft.n}</div>
-              <div class="inline-block grad text-[10px] font-bold px-2 py-0.5 rounded-full mt-1">${m.nft.id}</div>
-            </div>
-            <div class="text-[10px] opacity-70 text-right mt-1">${m.t}</div>
-          </div>`
-        : `<div class="max-w-[78%] ${m.out?'ml-auto bubble-out':'bg-[#1f1313] border border-[#2f1c1c]'} px-3.5 py-2 rounded-2xl text-sm">
-            ${m.text}<div class="text-[10px] opacity-70 text-right mt-0.5">${m.t}</div>
-          </div>`
+      f.innerHTML = d.find(x => x.id===cur).m.map(m => m.g
+        ? `<div class="max-w-[78%] ${m.o?'ml-auto b-out':'bg-[#1f1313]'} p-3 rounded-2xl text-center"><div class="text-xs opacity-80 mb-1">NFT-подарок:</div><div class="bg-[#1a0b0b] border border-orange-500 rounded-xl p-3"><div class="text-4xl nft">${m.g.e}</div><div class="font-bold text-sm text-amber-400 mt-1">${m.g.n}</div><div class="inline-block grad text-[10px] font-bold px-2 rounded-full mt-1">${m.g.id}</div></div><div class="text-[10px] opacity-70 text-right mt-1">${m.tm}</div></div>`
+        : `<div class="max-w-[78%] ${m.o?'ml-auto b-out':'bg-[#1f1313]'} px-3.5 py-2 rounded-2xl text-sm">${m.x}<div class="text-[10px] opacity-70 text-right">${m.tm}</div></div>`
       ).join('');
       f.scrollTop = f.scrollHeight;
     }
 
-    function now() { const d = new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
-
+    function tm() { const x = new Date(); return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0'); }
     function send() {
-      const inp = document.getElementById('inp');
-      if (!inp.value.trim()) return;
-      const c = data.find(x => x.id===cur);
-      c.msgs.push({ out:true, text:inp.value.trim(), t:now() });
-      inp.value = ''; renderFeed(); renderChats();
-      setTimeout(() => {
-        const r = ['Огонь! 🔥', 'Чётко работает!', 'Красно-оранжевый стиль топ 👑', 'Принято!'];
-        c.msgs.push({ out:false, text:r[Math.floor(Math.random()*r.length)], t:now() });
-        renderFeed(); renderChats();
-      }, 600);
+      const i = document.getElementById('inp'); if (!i.value.trim()) return;
+      const c = d.find(x => x.id===cur); c.m.push({o:1, x:i.value.trim(), tm:tm()}); i.value = ''; rf(); rc();
+      setTimeout(() => { c.m.push({o:0, x:'Огонь! 🔥 Работает чётко!', tm:tm()}); rf(); rc(); }, 600);
     }
+    function tog(s) { const g = document.getElementById('gifts'); g.classList.toggle('hidden', !s); g.classList.toggle('flex', s); }
+    function gift(e, n) { d.find(x => x.id===cur).m.push({o:1, g:{e, n, id:'#'+Math.floor(1000+Math.random()*9000)}, tm:tm()}); tog(0); rf(); rc(); }
 
-    function toggleGifts(s) {
-      const g = document.getElementById('gifts');
-      g.classList.toggle('hidden', !s);
-      g.classList.toggle('flex', s);
-    }
-
-    function sendGift(e, n) {
-      const c = data.find(x => x.id===cur);
-    function sendGift(e, n) {
-      const c = data.find(x => x.id===cur);
-      c.msgs.push({ out:true, nft:{ e, n, id:'#'+Math.floor(1000+Math.random()*9000) }, t:now() });
-      toggleGifts(false); renderFeed(); renderChats();
-    }
-
-    renderChats(); renderFeed();
+    rc(); rf();
   </script>
 </body>
 </html>
