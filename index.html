@@ -23,29 +23,40 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg-main); color: var(--text-main); height: 100dvh; overflow: hidden; display: flex; }
 
-    /* Экран входа */
+    /* Экран входа и регистрации */
     #auth-screen {
       position: fixed; inset: 0; background: var(--bg-main); z-index: 100;
       display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
     }
     .logo-box {
-      width: 96px; height: 96px; border-radius: 26px; background: var(--grad);
+      width: 88px; height: 88px; border-radius: 24px; background: var(--grad);
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 10px 30px rgba(255, 68, 0, 0.4); margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(255, 68, 0, 0.4); margin-bottom: 16px;
     }
-    .auth-title { font-size: 28px; font-weight: 800; letter-spacing: 2px; margin-bottom: 8px; }
-    .auth-sub { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; text-align: center; }
+    .auth-title { font-size: 28px; font-weight: 800; letter-spacing: 2px; margin-bottom: 6px; }
+    .auth-sub { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; text-align: center; }
+    .auth-tabs {
+      display: flex; width: 100%; max-width: 320px; background: var(--bg-panel);
+      border-radius: 12px; padding: 4px; margin-bottom: 16px; border: 1px solid var(--border);
+    }
+    .auth-tab {
+      flex: 1; text-align: center; padding: 10px; font-size: 14px; font-weight: 700;
+      border-radius: 9px; cursor: pointer; color: var(--text-muted); transition: 0.2s;
+    }
+    .auth-tab.active { background: var(--grad); color: #fff; }
     .auth-input {
       width: 100%; max-width: 320px; padding: 14px 16px; border-radius: 12px;
       border: 1px solid var(--border); background: var(--bg-panel); color: #fff;
-      font-size: 16px; margin-bottom: 14px; outline: none;
+      font-size: 15px; margin-bottom: 12px; outline: none;
     }
     .auth-input:focus { border-color: var(--accent-orange); }
+    .auth-error { color: #ff4d4d; font-size: 13px; margin-bottom: 12px; min-height: 18px; text-align: center; }
     .btn-primary {
       width: 100%; max-width: 320px; padding: 14px; border-radius: 12px; border: none;
       background: var(--grad); color: #fff; font-size: 16px; font-weight: 700;
       cursor: pointer; box-shadow: 0 4px 15px rgba(255, 60, 0, 0.35);
     }
+    .btn-primary:active { transform: scale(0.98); }
 
     /* Основной макет */
     .sidebar { width: 340px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; height: 100%; }
@@ -80,13 +91,12 @@
       padding: 12px 16px; background: var(--bg-sidebar); border-bottom: 1px solid var(--border);
       display: flex; align-items: center; gap: 12px;
     }
-    .back-btn { display: none; background: none; border: none; color: var(--accent-orange); font-size: 22px; cursor: pointer; padding-right: 4px; }
+    .back-btn { display: none; background: none; border: none; color: var(--accent-orange); font-size: 24px; cursor: pointer; padding-right: 6px; }
     .header-info h3 { font-size: 16px; }
     .header-info span { font-size: 12px; color: var(--accent-orange); }
 
     .messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-    .msg { max-width: 78%; padding: 10px 14px; border-radius: 16px; font-size: 14.5px; line-height: 1.4; position: relative; animation: pop 0.2s ease; }
-    @keyframes pop { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .msg { max-width: 78%; padding: 10px 14px; border-radius: 16px; font-size: 14.5px; line-height: 1.4; }
     .msg.in { align-self: flex-start; background: var(--msg-in); border-bottom-left-radius: 4px; }
     .msg.out { align-self: flex-end; background: var(--msg-out); border-bottom-right-radius: 4px; }
     .msg-meta { font-size: 10px; opacity: 0.75; text-align: right; margin-top: 4px; }
@@ -97,7 +107,7 @@
       border-radius: 16px; padding: 14px; text-align: center; margin-top: 4px;
       box-shadow: 0 0 20px rgba(255, 85, 0, 0.25);
     }
-    .nft-emoji { font-size: 48px; display: inline-block; animation: float 2.5s ease-in-out infinite; }
+    .nft-emoji { font-size: 46px; display: inline-block; animation: float 2.5s ease-in-out infinite; }
     @keyframes float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
     .nft-title { font-weight: 800; font-size: 15px; color: #ffae42; margin-top: 6px; }
     .nft-num { display: inline-block; background: var(--grad); padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; margin-top: 4px; }
@@ -120,7 +130,7 @@
       color: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
 
-    /* Панель подарков и профиль (модалки) */
+    /* Модалки */
     .modal {
       position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50;
       display: none; align-items: flex-end; justify-content: center;
@@ -128,15 +138,18 @@
     .modal.open { display: flex; }
     .sheet {
       background: var(--bg-sidebar); width: 100%; max-width: 480px; border-radius: 22px 22px 0 0;
-      border-top: 1px solid var(--accent-orange); padding: 20px; max-height: 80dvh; overflow-y: auto;
+      border-top: 1px solid var(--accent-orange); padding: 20px; max-height: 82dvh; overflow-y: auto;
     }
-    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .gift-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .gift-item {
       background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; text-align: center; cursor: pointer; transition: 0.2s;
+      padding: 14px; text-align: center; cursor: pointer;
     }
-    .gift-item:hover { border-color: var(--accent-orange); transform: translateY(-2px); }
+    .logout-btn {
+      width: 100%; margin-top: 18px; padding: 12px; border-radius: 12px;
+      border: 1px solid #ff2a2a; background: rgba(255,42,42,0.15); color: #ff6b6b; font-weight: 700; cursor: pointer;
+    }
 
     @media (max-width: 768px) {
       .sidebar { width: 100%; }
@@ -148,42 +161,23 @@
 </head>
 <body>
 
-  <!-- Экран входа -->
+  <!-- Экран Регистрации / Входа -->
   <div id="auth-screen">
     <div class="logo-box">
-      <svg width="56" height="56" viewBox="0 0 512 512">
+      <svg width="52" height="52" viewBox="0 0 512 512">
         <path d="M125 155 L387 155 L355 215 L286 215 L286 375 L226 395 L226 215 L157 215 Z" fill="#FFFFFF"/>
         <polygon points="286,265 345,245 286,315" fill="#FFD6C2"/>
       </svg>
     </div>
     <div class="auth-title">TRITROT</div>
-    <div class="auth-sub">Мессенджер нового поколения с NFT-подарками</div>
-    <input type="text" id="username-input" class="auth-input" placeholder="Введи своё имя (например, Алекс)" />
-    <button class="btn-primary" onclick="login()">Войти в TRITROT</button>
-  </div>
+    <div class="auth-sub">Мессенджер с NFT-подарками</div>
 
-  <!-- Список чатов -->
-  <div class="sidebar">
-    <div class="sidebar-header">
-      <div class="brand">
-        <div class="mini-logo">
-          <svg width="20" height="20" viewBox="0 0 512 512">
-            <path d="M125 155 L387 155 L355 215 L286 215 L286 375 L226 395 L226 215 L157 215 Z" fill="#FFFFFF"/>
-          </svg>
-        </div>
-        TRITROT
-      </div>
-      <button class="profile-btn" id="my-profile-btn" onclick="openProfile()">Профиль</button>
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-reg" onclick="setAuthMode('reg')">Регистрация</div>
+      <div class="auth-tab" id="tab-login" onclick="setAuthMode('login')">Вход</div>
     </div>
-    <div class="tabs">
-      <div class="tab active" onclick="filterChats('all', this)">Все</div>
-      <div class="tab" onclick="filterChats('private', this)">Личные</div>
-      <div class="tab" onclick="filterChats('group', this)">Группы</div>
-      <div class="tab" onclick="filterChats('channel', this)">Каналы</div>
-    </div>
-    <div class="chat-list" id="chat-list"></div>
-  </div>
 
-  <!-- Окно переписки -->
-  <div class="chat-area" id="chat-area">
-    <div class="chat-header">
+    <input type="text" id="reg-name" class="auth-input" placeholder="Твоё имя (например, Алекс)" />
+    <input type="text" id="reg-username" class="auth-input" placeholder="Логин (@username)" />
+    <input type="password" id="reg-pass" class="auth-input" placeholder="Придумай пароль" />
+    <div class="auth-error" id="auth-error"></div>
