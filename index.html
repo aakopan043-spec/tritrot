@@ -1,114 +1,73 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TRITROT</title>
-  <script src="https://tailwindcss.com"></script>
-  <style>
-    body { background: #0f0909; color: #fff; font-family: system-ui, sans-serif; }
-    .grad { background: linear-gradient(135deg, #ff2a2a, #ff7700); }
-    .b-out { background: linear-gradient(135deg, #c91e1e, #e65c00); }
-    @keyframes fl { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-    .nft { animation: fl 2s ease-in-out infinite; display: inline-block; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>TRITROT</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#0f0909;color:#fff;height:100dvh;display:flex;overflow:hidden}
+.g{background:linear-gradient(135deg,#ff2424,#ff7300)}
+.sb{width:100%;max-width:360px;background:#160e0e;border-right:1px solid #2d1a1a;display:flex;flex-direction:column;height:100%}
+.hd{padding:14px;border-bottom:1px solid #2d1a1a;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:19px}
+.lg{width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;margin-right:8px}
+.tabs{display:flex;border-bottom:1px solid #2d1a1a;font-size:13px;color:#997a7a}
+.tab{flex:1;text-align:center;padding:10px;cursor:pointer;font-weight:700}
+.tab.on{color:#ff6b00;border-bottom:2px solid #ff6b00}
+.list{flex:1;overflow-y:auto}
+.it{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #1f1414;cursor:pointer}
+.it:hover{background:#241616}
+.av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.win{flex:1;display:flex;flex-direction:column;background:#0d0808;height:100%}
+.top{padding:10px 14px;background:#160e0e;border-bottom:1px solid #2d1a1a;display:flex;align-items:center;gap:10px}
+.bk{display:none;background:none;border:none;color:#ff6b00;font-size:24px;cursor:pointer}
+.fd{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:78%;padding:10px 14px;border-radius:16px;font-size:14px}
+.in{align-self:flex-start;background:#211414}
+.out{align-self:flex-end;background:linear-gradient(135deg,#c91e1e,#e65c00)}
+.nft{background:#1c0c0c;border:1px solid #ff6b00;border-radius:14px;padding:12px;text-align:center;margin-top:4px}
+.bar{padding:10px;background:#160e0e;border-top:1px solid #2d1a1a;display:flex;gap:8px}
+.btn{width:40px;height:40px;border-radius:50%;border:none;color:#fff;font-size:18px;cursor:pointer;flex-shrink:0}
+.inp{flex:1;background:#221515;border:1px solid #362020;border-radius:20px;padding:10px 14px;color:#fff;outline:none}
+.pop{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.pop.on{display:flex}
+.sh{background:#160e0e;width:100%;max-width:450px;border-radius:20px 20px 0 0;border-top:2px solid #ff6b00;padding:18px}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.cd{background:#221515;border:1px solid #362020;border-radius:14px;padding:12px;text-align:center;cursor:pointer}
+@media(max-width:768px){.sb{max-width:100%}.win{position:fixed;inset:0;transform:translateX(100%);transition:.2s;z-index:20}.win.on{transform:translateX(0)}.bk{display:block}}
+</style>
 </head>
-<body class="h-[100dvh] flex overflow-hidden">
-
-  <div class="w-full md:w-[350px] bg-[#160e0e] border-r border-[#2d1a1a] flex flex-col h-full">
-    <div class="p-3.5 border-b border-[#2d1a1a] flex items-center justify-between">
-      <div class="flex items-center gap-2.5 font-extrabold text-xl">
-        <div class="w-8 h-8 rounded-lg grad flex items-center justify-center">T</div>
-        TRITROT
-      </div>
-      <span class="text-xs font-bold text-orange-400">● ONLINE</span>
-    </div>
-    <div class="flex border-b border-[#2d1a1a] text-xs font-bold text-stone-400">
-      <button onclick="setTab('all',this)" class="tab flex-1 py-2.5 text-orange-500 border-b-2 border-orange-500">Все</button>
-      <button onclick="setTab('private',this)" class="tab flex-1 py-2.5">Личные</button>
-      <button onclick="setTab('group',this)" class="tab flex-1 py-2.5">Группы</button>
-      <button onclick="setTab('channel',this)" class="tab flex-1 py-2.5">Каналы</button>
-    </div>
-    <div id="chats" class="flex-1 overflow-y-auto divide-y divide-white/5"></div>
-  </div>
-
-  <div id="win" class="fixed inset-0 md:static flex-1 bg-[#0d0808] flex flex-col translate-x-full md:translate-x-0 transition-transform z-20">
-    <div class="p-3 bg-[#160e0e] border-b border-[#2d1a1a] flex items-center gap-3">
-      <button onclick="document.getElementById('win').classList.add('translate-x-full')" class="md:hidden text-orange-500 text-2xl font-bold px-1">←</button>
-      <div id="ca" class="w-10 h-10 rounded-full grad flex items-center justify-center font-bold">T</div>
-      <div>
-        <div id="cn" class="font-bold text-sm">TRITROT Official</div>
-        <div id="cs" class="text-xs text-orange-400">в сети</div>
-      </div>
-    </div>
-    <div id="feed" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
-    <div class="p-2.5 bg-[#160e0e] border-t border-[#2d1a1a] flex items-center gap-2">
-      <button onclick="tog(1)" class="w-10 h-10 rounded-full bg-[#241616] border border-[#3a2222] text-lg">🎁</button>
-      <input id="inp" onkeypress="if(event.key==='Enter')send()" placeholder="Сообщение..." class="flex-1 bg-[#241616] border border-[#3a2222] rounded-full px-4 py-2 text-sm outline-none" />
-      <button onclick="send()" class="w-10 h-10 rounded-full grad font-bold">➤</button>
-    </div>
-  </div>
-
-  <div id="gifts" onclick="if(event.target===this)tog(0)" class="fixed inset-0 bg-black/75 hidden items-end justify-center z-50">
-    <div class="bg-[#160e0e] w-full max-w-md rounded-t-3xl border-t-2 border-orange-500 p-5">
-      <div class="flex justify-between mb-3"><h3 class="font-bold">🎁 NFT-подарки</h3><button onclick="tog(0)" class="text-orange-400 text-sm font-bold">Закрыть</button></div>
-      <div class="grid grid-cols-2 gap-3 text-center">
-        <div onclick="gift('🔥','Огненный Феникс')" class="bg-[#221414] border border-[#382020] p-3.5 rounded-2xl"><div class="text-4xl nft">🔥</div><div class="font-bold text-sm text-amber-400 mt-1">Огненный Феникс</div></div>
-        <div onclick="gift('👑','Корона TRITROT')" class="bg-[#221414] border border-[#382020] p-3.5 rounded-2xl"><div class="text-4xl nft">👑</div><div class="font-bold text-sm text-amber-400 mt-1">Корона TRITROT</div></div>
-        <div onclick="gift('💎','Алый Кристалл')" class="bg-[#221414] border border-[#382020] p-3.5 rounded-2xl"><div class="text-4xl nft">💎</div><div class="font-bold text-sm text-amber-400 mt-1">Алый Кристалл</div></div>
-        <div onclick="gift('🐉','Огненный Дракон')" class="bg-[#221414] border border-[#382020] p-3.5 rounded-2xl"><div class="text-4xl nft">🐉</div><div class="font-bold text-sm text-amber-400 mt-1">Огненный Дракон</div></div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const d = [
-      { id:1, n:'TRITROT Official', t:'channel', a:'T', s:'Канал • 142K', m:[{o:0, x:'Добро пожаловать в TRITROT! Напиши сообщение или нажми 🎁', tm:'16:40'}] },
-      { id:2, n:'Алина', t:'private', a:'А', s:'в сети', m:[{o:0, x:'Привет! Красно-оранжевый стиль просто пушка 🔥', tm:'16:35'}] },
-      { id:3, n:'TRITROT Чат', t:'group', a:'Ч', s:'64 участника', m:[{o:0, x:'Кто уже выбил Корону TRITROT?', tm:'16:20'}] }
-    ];
-    let cur = 1, tab = 'all';
-
-    function rc() {
-      document.getElementById('chats').innerHTML = d.filter(c => tab==='all' || c.t===tab).map(c => {
-        const l = c.m[c.m.length-1];
-        return `<div onclick="oc(${c.id})" class="flex items-center gap-3 p-3.5 cursor-pointer ${c.id===cur?'bg-[#241616]':''}">
-          <div class="w-11 h-11 rounded-full grad flex items-center justify-center font-bold shrink-0">${c.a}</div>
-          <div class="flex-1 min-w-0"><div class="flex justify-between"><span class="font-bold text-sm">${c.n}</span><span class="text-xs text-stone-500">${l?l.tm:''}</span></div>
-          <div class="text-xs text-stone-400 truncate">${l?(l.g?'🎁 '+l.g.n:l.x):''}</div></div></div>`;
-      }).join('');
-    }
-
-    function oc(id) {
-      cur = id; const c = d.find(x => x.id===id);
-      document.getElementById('ca').innerText = c.a; document.getElementById('cn').innerText = c.n; document.getElementById('cs').innerText = c.s;
-      document.getElementById('win').classList.remove('translate-x-full'); rc(); rf();
-    }
-
-    function setTab(t, el) {
-      tab = t; document.querySelectorAll('.tab').forEach(x => x.className = 'tab flex-1 py-2.5');
-      el.className = 'tab flex-1 py-2.5 text-orange-500 border-b-2 border-orange-500'; rc();
-    }
-
-    function rf() {
-      const f = document.getElementById('feed');
-      f.innerHTML = d.find(x => x.id===cur).m.map(m => m.g
-        ? `<div class="max-w-[78%] ${m.o?'ml-auto b-out':'bg-[#1f1313]'} p-3 rounded-2xl text-center"><div class="text-xs opacity-80 mb-1">NFT-подарок:</div><div class="bg-[#1a0b0b] border border-orange-500 rounded-xl p-3"><div class="text-4xl nft">${m.g.e}</div><div class="font-bold text-sm text-amber-400 mt-1">${m.g.n}</div><div class="inline-block grad text-[10px] font-bold px-2 rounded-full mt-1">${m.g.id}</div></div><div class="text-[10px] opacity-70 text-right mt-1">${m.tm}</div></div>`
-        : `<div class="max-w-[78%] ${m.o?'ml-auto b-out':'bg-[#1f1313]'} px-3.5 py-2 rounded-2xl text-sm">${m.x}<div class="text-[10px] opacity-70 text-right">${m.tm}</div></div>`
-      ).join('');
-      f.scrollTop = f.scrollHeight;
-    }
-
-    function tm() { const x = new Date(); return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0'); }
-    function send() {
-      const i = document.getElementById('inp'); if (!i.value.trim()) return;
-      const c = d.find(x => x.id===cur); c.m.push({o:1, x:i.value.trim(), tm:tm()}); i.value = ''; rf(); rc();
-      setTimeout(() => { c.m.push({o:0, x:'Огонь! 🔥 Работает чётко!', tm:tm()}); rf(); rc(); }, 600);
-    }
-    function tog(s) { const g = document.getElementById('gifts'); g.classList.toggle('hidden', !s); g.classList.toggle('flex', s); }
-    function gift(e, n) { d.find(x => x.id===cur).m.push({o:1, g:{e, n, id:'#'+Math.floor(1000+Math.random()*9000)}, tm:tm()}); tog(0); rf(); rc(); }
-
-    rc(); rf();
-  </script>
+<body>
+<div class="sb">
+  <div class="hd"><div><span class="lg g">T</span>TRITROT</div><span style="font-size:12px;color:#ff6b00">● ONLINE</span></div>
+  <div class="tabs"><div class="tab on" onclick="st('all',this)">Все</div><div class="tab" onclick="st('p',this)">Личные</div><div class="tab" onclick="st('g',this)">Группы</div><div class="tab" onclick="st('c',this)">Каналы</div></div>
+  <div class="list" id="ls"></div>
+</div>
+<div class="win" id="wn">
+  <div class="top"><button class="bk" onclick="wn.classList.remove('on')">←</button><div class="av g" style="width:38px;height:38px" id="ca">T</div><div><b id="cn">TRITROT Official</b><div style="font-size:12px;color:#ff6b00" id="cs">Канал • 142K</div></div></div>
+  <div class="fd" id="fd"></div>
+  <div class="bar"><button class="btn" style="background:#241616" onclick="pp.classList.add('on')">🎁</button><input class="inp" id="ip" placeholder="Сообщение..." onkeypress="if(event.key==='Enter')sn()"><button class="btn g" onclick="sn()">➤</button></div>
+</div>
+<div class="pop" id="pp" onclick="if(event.target===this)pp.classList.remove('on')">
+  <div class="sh"><div style="display:flex;justify-content:space-between"><b>🎁 NFT-подарки</b><b style="color:#ff6b00;cursor:pointer" onclick="pp.classList.remove('on')">Закрыть</b></div>
+  <div class="gr">
+    <div class="cd" onclick="gf('🔥','Огненный Феникс')"><div style="font-size:36px">🔥</div><b>Огненный Феникс</b></div>
+    <div class="cd" onclick="gf('👑','Корона TRITROT')"><div style="font-size:36px">👑</div><b>Корона TRITROT</b></div>
+    <div class="cd" onclick="gf('💎','Алый Кристалл')"><div style="font-size:36px">💎</div><b>Алый Кристалл</b></div>
+    <div class="cd" onclick="gf('🐉','Огненный Дракон')"><div style="font-size:36px">🐉</div><b>Огненный Дракон</b></div>
+  </div></div>
+</div>
+<script>
+const d=[{id:1,n:'TRITROT Official',t:'c',a:'T',s:'Канал • 142K',m:[{o:0,x:'Добро пожаловать в TRITROT! Пиши или дари NFT 🎁'}]},{id:2,n:'Алина',t:'p',a:'А',s:'в сети',m:[{o:0,x:'Привет! Тема огонь 🔥'}]},{id:3,n:'TRITROT Чат',t:'g',a:'Ч',s:'64 участника',m:[{o:0,x:'Кто выбил Корону?'}]}];
+let cur=1,tb='all';
+function rc(){ls.innerHTML=d.filter(c=>tb==='all'||c.t===tb).map(c=>{const l=c.m[c.m.length-1];return`<div class="it" onclick="oc(${c.id})"><div class="av g">${c.a}</div><div style="flex:1;min-width:0"><b>${c.n}</b><div style="font-size:13px;color:#997a7a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.g?'🎁 '+l.g.n:l.x}</div></div></div>`}).join('')}
+function oc(id){cur=id;const c=d.find(x=>x.id===id);ca.innerText=c.a;cn.innerText=c.n;cs.innerText=c.s;wn.classList.add('on');rf()}
+function st(t,e){tb=t;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));e.classList.add('on');rc()}
+function rf(){fd.innerHTML=d.find(x=>x.id===cur).m.map(m=>m.g?`<div class="m out">NFT-подарок:<div class="nft"><div style="font-size:40px">${m.g.e}</div><b>${m.g.n}</b><div style="font-size:11px;color:#ff6b00">${m.g.id}</div></div></div>`:`<div class="m ${m.o?'out':'in'}">${m.x}</div>`).join('');fd.scrollTop=fd.scrollHeight}
+function sn(){if(!ip.value.trim())return;const c=d.find(x=>x.id===cur);c.m.push({o:1,x:ip.value.trim()});ip.value='';rf();rc();setTimeout(()=>{c.m.push({o:0,x:'Огонь! 🔥 Работает!'});rf();rc()},500)}
+function gf(e,n){d.find(x=>x.id===cur).m.push({o:1,g:{e,n,id:'#'+Math.floor(1000+Math.random()*9000)}});pp.classList.remove('on');rf();rc()}
+rc();rf();
+</script>
 </body>
 </html>
+
