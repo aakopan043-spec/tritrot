@@ -5,189 +5,152 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>TRITROT</title>
   <style>
-    :root {
-      --bg: #0e0909;
-      --surface: #170f0f;
-      --surface-2: #211515;
-      --hover: #2b1b1b;
-      --red: #ff2424;
-      --orange: #ff6b00;
-      --grad: linear-gradient(135deg, #ff2424 0%, #ff7300 100%);
-      --out-bubble: linear-gradient(135deg, #c71f1f 0%, #e05600 100%);
-      --in-bubble: #221616;
-      --text: #ffffff;
-      --muted: #9e8282;
-      --border: #2e1d1d;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #0c0808; color: #fff; height: 100dvh; overflow: hidden; display: flex; }
 
-    /* Экран регистрации с прокруткой */
-    #auth-screen {
-      position: fixed; inset: 0; background: radial-gradient(circle at top, #291010 0%, #0e0909 65%);
-      z-index: 100; overflow-y: auto; display: flex; flex-direction: column; align-items: center;
-      padding: 32px 20px 40px;
-    }
-    .logo-wrap {
-      width: 84px; height: 84px; border-radius: 24px; background: var(--grad);
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 12px 32px rgba(255, 60, 0, 0.45); margin-bottom: 14px; flex-shrink: 0;
-    }
-    .app-title { font-size: 28px; font-weight: 900; letter-spacing: 2px; }
-    .app-sub { color: var(--muted); font-size: 13px; margin: 4px 0 20px; text-align: center; }
-    .auth-card {
-      width: 100%; max-width: 340px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    }
-    .auth-switch {
-      display: flex; background: var(--bg); border-radius: 12px; padding: 4px; margin-bottom: 14px;
-    }
-    .auth-tab {
-      flex: 1; text-align: center; padding: 9px; font-size: 14px; font-weight: 700;
-      border-radius: 9px; cursor: pointer; color: var(--muted);
-    }
-    .auth-tab.active { background: var(--grad); color: #fff; }
-    .field {
-      width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--surface-2); color: #fff; font-size: 15px; margin-bottom: 10px; outline: none;
-    }
-    .field:focus { border-color: var(--orange); }
-    .err-msg { color: #ff5252; font-size: 12px; min-height: 16px; margin-bottom: 8px; text-align: center; }
-    .main-btn {
-      width: 100%; padding: 14px; border-radius: 12px; border: none; background: var(--grad);
-      color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
-      box-shadow: 0 6px 20px rgba(255, 65, 0, 0.4);
-    }
+    /* Левая колонка (Список чатов как в Telegram) */
+    .sidebar { width: 360px; background: #140d0d; border-right: 1px solid #291818; display: flex; flex-direction: column; height: 100%; }
+    .header { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #291818; }
+    .logo-area { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: 1px; }
+    .logo-badge { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #ff2424, #ff7300); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(255,68,0,0.4); }
+    .search-box { padding: 8px 14px; }
+    .search-box input { width: 100%; background: #1f1414; border: 1px solid #2e1c1c; border-radius: 20px; padding: 9px 14px; color: #fff; font-size: 14px; outline: none; }
 
-    /* Основной контейнер приложения */
-    .app { display: flex; height: 100dvh; width: 100%; }
-    .left-col { width: 360px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; height: 100%; }
+    .tabs { display: flex; border-bottom: 1px solid #291818; padding: 0 8px; }
+    .tab { flex: 1; text-align: center; padding: 10px 4px; font-size: 13px; font-weight: 600; color: #9c7e7e; cursor: pointer; border-bottom: 2px solid transparent; transition: 0.2s; }
+    .tab.active { color: #ff6b00; border-bottom-color: #ff6b00; }
 
-    /* Шапка в стиле Telegram */
-    .top-bar {
-      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
-      background: var(--surface); border-bottom: 1px solid var(--border);
-    }
-    .brand-row { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; letter-spacing: 1px; }
-    .brand-icon { width: 32px; height: 32px; border-radius: 10px; background: var(--grad); display: flex; align-items: center; justify-content: center; }
-    .search-wrap { padding: 8px 14px; border-bottom: 1px solid var(--border); }
-    .search-input {
-      width: 100%; padding: 9px 14px; border-radius: 20px; border: none;
-      background: var(--surface-2); color: #fff; font-size: 14px; outline: none;
-    }
+    .chats { flex: 1; overflow-y: auto; }
+    .chat-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; transition: 0.15s; border-bottom: 1px solid rgba(255,255,255,0.02); }
+    .chat-item:hover, .chat-item.active { background: #241616; }
+    .ava { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #ff2424, #ff7700); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; flex-shrink: 0; position: relative; }
+    .dot { width: 12px; height: 12px; background: #00e676; border: 2px solid #140d0d; border-radius: 50%; position: absolute; bottom: 1px; right: 1px; }
+    .meta { flex: 1; min-width: 0; }
+    .meta-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 5px; }
+    .ver { background: linear-gradient(135deg, #ff2424, #ff7700); font-size: 10px; padding: 1px 5px; border-radius: 6px; }
+    .time { font-size: 12px; color: #8c6e6e; }
+    .last { font-size: 13.5px; color: #9c7e7e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Папки чатов как в ТГ */
-    .folders { display: flex; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--border); overflow-x: auto; }
-    .folder {
-      padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 600;
-      color: var(--muted); cursor: pointer; white-space: nowrap; background: transparent;
-    }
-    .folder.active { background: rgba(255, 90, 0, 0.18); color: var(--orange); }
+    /* Правая колонка (Окно чата) */
+    .main { flex: 1; display: flex; flex-direction: column; background: #0e0909; height: 100%; position: relative; }
+    .chat-head { padding: 10px 16px; background: #140d0d; border-bottom: 1px solid #291818; display: flex; align-items: center; gap: 12px; }
+    .back { display: none; background: none; border: none; color: #ff6b00; font-size: 24px; cursor: pointer; padding-right: 4px; }
+    .feed { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background-image: radial-gradient(rgba(255, 85, 0, 0.07) 1px, transparent 1px); background-size: 22px 22px; }
 
-    /* Список чатов */
-    .list-area { flex: 1; overflow-y: auto; }
-    .chat-row {
-      display: flex; align-items: center; gap: 12px; padding: 11px 16px; cursor: pointer;
-      border-bottom: 1px solid rgba(255,255,255,0.03);
-    }
-    .chat-row:hover, .chat-row.active { background: var(--hover); }
-    .ava {
-      width: 50px; height: 50px; border-radius: 50%; background: var(--grad);
-      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 19px; flex-shrink: 0; position: relative;
-    }
-    .online-dot {
-      width: 12px; height: 12px; border-radius: 50%; background: #00e676;
-      border: 2px solid var(--surface); position: absolute; bottom: 1px; right: 1px;
-    }
-    .row-mid { flex: 1; min-width: 0; }
-    .row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-    .row-name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 5px; }
-    .badge-ver { background: var(--grad); font-size: 10px; padding: 1px 5px; border-radius: 6px; }
-    .row-time { font-size: 12px; color: var(--muted); }
-    .row-bot { display: flex; justify-content: space-between; align-items: center; }
-    .row-msg { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .unread {
-      background: var(--grad); color: #fff; font-size: 11px; font-weight: 800;
-      padding: 2px 7px; border-radius: 12px; margin-left: 6px;
-    }
+    .msg { max-width: 78%; padding: 10px 14px; border-radius: 16px; font-size: 14.5px; line-height: 1.4; animation: pop 0.2s ease; }
+    @keyframes pop { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .msg.in { align-self: flex-start; background: #1f1414; border: 1px solid #2e1c1c; border-bottom-left-radius: 4px; }
+    .msg.out { align-self: flex-end; background: linear-gradient(135deg, #c91e1e, #e35800); border-bottom-right-radius: 4px; box-shadow: 0 4px 15px rgba(227, 88, 0, 0.2); }
+    .msg-t { font-size: 10px; opacity: 0.75; text-align: right; margin-top: 4px; }
 
-    /* Нижнее меню как в мобильном Telegram */
-    .bottom-nav {
-      display: flex; border-top: 1px solid var(--border); background: var(--surface); padding: 6px 0;
-    }
-    .nav-btn {
-      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 11px; color: var(--muted); cursor: pointer; padding: 4px;
-    }
-    .nav-btn.active { color: var(--orange); font-weight: 700; }
-    .nav-ico { font-size: 20px; }
-
-    /* Экран переписки */
-    .chat-view { flex: 1; display: flex; flex-direction: column; background: var(--bg); height: 100%; }
-    .chat-top {
-      padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; gap: 10px;
-    }
-    .back-arrow { display: none; background: none; border: none; color: var(--orange); font-size: 24px; cursor: pointer; padding-right: 4px; }
-    .chat-feed {
-      flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px;
-      background-image: radial-gradient(rgba(255, 80, 0, 0.06) 1px, transparent 1px); background-size: 20px 20px;
-    }
-    .bubble {
-      max-width: 78%; padding: 9px 13px; border-radius: 16px; font-size: 14.5px; line-height: 1.4;
-      animation: fadeUp 0.18s ease;
-    }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    .bubble.in { align-self: flex-start; background: var(--in-bubble); border-bottom-left-radius: 4px; border: 1px solid var(--border); }
-    .bubble.out { align-self: flex-end; background: var(--out-bubble); border-bottom-right-radius: 4px; }
-    .b-time { font-size: 10px; opacity: 0.75; text-align: right; margin-top: 3px; }
-
-    /* Анимированный NFT-подарок */
-    .nft-box {
-      background: linear-gradient(145deg, #2d1111, #170909); border: 1px solid var(--orange);
-      border-radius: 16px; padding: 14px; text-align: center; margin: 4px 0;
-      box-shadow: 0 0 22px rgba(255, 80, 0, 0.3);
-    }
-    .nft-anim { font-size: 50px; display: inline-block; animation: bounceGift 2.2s infinite ease-in-out; }
-    @keyframes bounceGift { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.08); } }
-    .nft-name { font-weight: 800; font-size: 15px; color: #ffb347; margin-top: 6px; }
-    .nft-id { display: inline-block; background: var(--grad); padding: 2px 9px; border-radius: 10px; font-size: 11px; font-weight: 800; margin-top: 4px; }
+    /* NFT Подарок в чате */
+    .nft-wrap { background: linear-gradient(145deg, #2e1111, #170909); border: 1px solid #ff6b00; border-radius: 16px; padding: 14px; text-align: center; margin: 4px 0; box-shadow: 0 0 24px rgba(255, 90, 0, 0.35); }
+    .nft-icon { font-size: 52px; display: inline-block; animation: float 2.2s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.08); } }
+    .nft-title { font-weight: 800; font-size: 15px; color: #ffb74d; margin-top: 6px; }
+    .nft-tag { display: inline-block; background: linear-gradient(135deg, #ff2424, #ff7700); padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 800; margin-top: 5px; }
 
     /* Панель ввода */
-    .composer {
-      padding: 8px 12px; background: var(--surface); border-top: 1px solid var(--border);
-      display: flex; align-items: center; gap: 8px;
-    }
-    .circle-btn {
-      width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--surface-2);
-      color: var(--orange); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .text-box {
-      flex: 1; padding: 11px 16px; border-radius: 22px; border: 1px solid var(--border);
-      background: var(--surface-2); color: #fff; font-size: 15px; outline: none;
-    }
-    .go-btn {
-      width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--grad);
-      color: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
+    .bar { padding: 10px 12px; background: #140d0d; border-top: 1px solid #291818; display: flex; align-items: center; gap: 8px; }
+    .gift-btn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #382020; background: #1f1414; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .inp { flex: 1; background: #1f1414; border: 1px solid #2e1c1c; border-radius: 22px; padding: 11px 16px; color: #fff; font-size: 15px; outline: none; }
+    .send { width: 42px; height: 42px; border-radius: 50%; border: none; background: linear-gradient(135deg, #ff2424, #ff7700); color: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(255, 75, 0, 0.4); }
 
-    /* Вкладки NFT-маркета и Профиля внутри левой панели */
-    .sub-page { padding: 16px; overflow-y: auto; flex: 1; display: none; }
-    .sub-page.active { display: block; }
-    .nft-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
-    .nft-card-item {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px; text-align: center; cursor: pointer;
-    }
-    .nft-card-item:active { border-color: var(--orange); transform: scale(0.97); }
+    /* Панель выбора NFT-подарков */
+    .gift-panel { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50; display: none; align-items: flex-end; justify-content: center; }
+    .gift-panel.open { display: flex; }
+    .sheet { background: #140d0d; width: 100%; max-width: 480px; border-radius: 24px 24px 0 0; border-top: 2px solid #ff6b00; padding: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
+    .card { background: #1f1414; border: 1px solid #2e1c1c; border-radius: 16px; padding: 14px; text-align: center; cursor: pointer; transition: 0.15s; }
+    .card:active { transform: scale(0.96); border-color: #ff6b00; }
 
-    /* Шторка выбора подарка в чате */
-    .drawer {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60;
-      display: none; align-items: flex-end; justify-content: center;
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; }
+      .main { position: fixed; inset: 0; transform: translateX(100%); transition: transform 0.22s ease; z-index: 20; }
+      .main.show { transform: translateX(0); }
+      .back { display: block; }
     }
-    .drawer.open { display: flex; }
-    .drawer-body {
-      background: var(--surface); width: 100%; max-width: 480px; border-radius: 22px 22px 0 0;
+  </style>
+</head>
+<body>
 
-    
+  <div class="sidebar">
+    <div class="header">
+      <div class="logo-area">
+        <div class="logo-badge">
+          <svg width="20" height="20" viewBox="0 0 512 512">
+            <path d="M125 155 L387 155 L355 215 L286 215 L286 375 L226 395 L226 215 L157 215 Z" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        TRITROT
+      </div>
+      <span style="font-size:12px; color:#ff6b00; font-weight:700;">● ONLINE</span>
+    </div>
+
+    <div class="search-box">
+      <input type="text" placeholder="🔍 Поиск в TRITROT..." oninput="filterSearch(this.value)" />
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="setTab('all', this)">Все</div>
+      <div class="tab" onclick="setTab('private', this)">Личные</div>
+      <div class="tab" onclick="setTab('group', this)">Группы</div>
+      <div class="tab" onclick="setTab('channel', this)">Каналы</div>
+    </div>
+
+    <div class="chats" id="chat-list"></div>
+  </div>
+
+  <div class="main" id="chat-window">
+    <div class="chat-head">
+      <button class="back" onclick="closeChat()">←</button>
+      <div class="ava" style="width:42px; height:42px; font-size:16px;" id="head-ava">T</div>
+      <div>
+        <div style="font-weight:700; font-size:15.5px;" id="head-name">TRITROT Official</div>
+        <div style="font-size:12px; color:#ff6b00;" id="head-sub">Официальный канал • 142K подписчиков</div>
+      </div>
+    </div>
+
+    <div class="feed" id="feed"></div>
+
+    <div class="bar">
+      <button class="gift-btn" onclick="toggleGifts(true)">🎁</button>
+      <input type="text" class="inp" id="msg-input" placeholder="Написать сообщение..." onkeypress="if(event.key==='Enter') send()" />
+      <button class="send" onclick="send()">➤</button>
+    </div>
+  </div>
+
+  <div class="gift-panel" id="gift-panel" onclick="if(event.target===this) toggleGifts(false)">
+    <div class="sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>🎁 Уникальные NFT-подарки</h3>
+        <span style="color:#ff6b00; font-weight:700; cursor:pointer;" onclick="toggleGifts(false)">Закрыть</span>
+      </div>
+      <div class="grid">
+        <div class="card" onclick="sendNFT('🔥', 'Огненный Феникс')">
+          <div class="nft-icon">🔥</div>
+          <div class="nft-title">Огненный Феникс</div>
+          <div class="nft-tag">Mythic</div>
+        </div>
+        <div class="card" onclick="sendNFT('👑', 'Корона TRITROT')">
+          <div class="nft-icon">👑</div>
+          <div class="nft-title">Корона TRITROT</div>
+          <div class="nft-tag">Genesis</div>
+        </div>
+        <div class="card" onclick="sendNFT('💎', 'Алый Кристалл')">
+          <div class="nft-icon">💎</div>
+          <div class="nft-title">Алый Кристалл</div>
+          <div class="nft-tag">Legendary</div>
+        </div>
+        <div class="card" onclick="sendNFT('🐉', 'Неоновый Дракон')">
+          <div class="nft-icon">🐉</div>
+          <div class="nft-title">Неоновый Дракон</div>
+          <div class="nft-tag">Epic</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const data = [
