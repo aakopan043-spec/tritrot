@@ -4,44 +4,48 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>TRITROT</title>
+<script src="https://unpkg.com"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
-body{background:#0f0909;color:#fff;height:100dvh;display:flex;overflow:hidden}
+body{background:#0f0909;color:#fff;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .g{background:linear-gradient(135deg,#ff2a2a,#ff7700)}
-.sb{width:100%;max-width:360px;background:#160e0e;border-right:1px solid #2d1a1a;display:flex;flex-direction:column;height:100%}
-.hd{padding:12px 14px;border-bottom:1px solid #2d1a1a;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:19px}
-.nick{font-size:12px;background:#241616;border:1px solid #ff6b00;color:#ff9e40;padding:5px 10px;border-radius:14px}
-.it{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid #1f1414;cursor:pointer}
-.av{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;overflow:hidden}
-.win{flex:1;display:flex;flex-direction:column;background:#0d0808;height:100%}
-.top{padding:10px 14px;background:#160e0e;border-bottom:1px solid #2d1a1a;display:flex;align-items:center;gap:10px}
-.bk{display:none;background:none;border:none;color:#ff6b00;font-size:24px}
+.top{padding:10px 14px;background:#160e0e;border-bottom:1px solid #2d1a1a;display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px}
+.pill{font-size:12px;background:#241616;border:1px solid #ff6b00;color:#ff9e40;padding:6px 11px;border-radius:14px;cursor:pointer;font-weight:700}
+.sub{padding:8px 14px;background:#1c1111;border-bottom:1px solid #2d1a1a;display:flex;justify-content:space-between;align-items:center;font-size:12px}
 .fd{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
-.m{max-width:80%;padding:10px 14px;border-radius:16px;font-size:14px}
+.m{max-width:80%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.35}
 .in{align-self:flex-start;background:#211414;border:1px solid #301d1d}
 .out{align-self:flex-end;background:linear-gradient(135deg,#c91e1e,#e65c00)}
 .au{font-size:11px;font-weight:700;color:#ff9e40;margin-bottom:3px}
 .nft{background:#1c0c0c;border:1px solid #ff6b00;border-radius:14px;padding:10px;text-align:center;margin-top:4px}
 .bar{padding:10px;background:#160e0e;border-top:1px solid #2d1a1a;display:flex;gap:8px}
-.btn{width:40px;height:40px;border-radius:50%;border:none;color:#fff;font-size:18px;flex-shrink:0}
+.btn{width:42px;height:42px;border-radius:50%;border:none;color:#fff;font-size:18px;flex-shrink:0}
 .inp{flex:1;background:#221515;border:1px solid #362020;border-radius:20px;padding:10px 14px;color:#fff;outline:none}
 .pop{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:flex-end;justify-content:center;z-index:50}
 .pop.on{display:flex}
 .sh{background:#160e0e;width:100%;max-width:450px;border-radius:20px 20px 0 0;border-top:2px solid #ff6b00;padding:18px}
 .gr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .cd{background:#221515;border:1px solid #362020;border-radius:14px;padding:12px;text-align:center}
-@media(max-width:768px){.sb{max-width:100%}.win{position:fixed;inset:0;transform:translateX(100%);transition:.2s;z-index:20}.win.on{transform:translateX(0)}.bk{display:block}}
 </style>
 </head>
 <body>
-<div class="sb">
-  <div class="hd"><div style="display:flex;align-items:center;gap:9px" id="lg"></div><button class="nick" id="nb" onclick="setN()">👤 Ник</button></div>
-  <div id="ls"></div>
+<div class="top">
+  <div class="brand" id="lg"></div>
+  <div style="display:flex;gap:6px">
+    <button class="pill" id="nb" onclick="setN()">👤 Ник</button>
+    <button class="pill g" style="color:#fff;border:none" onclick="conn()">🔗 Подключить</button>
+  </div>
 </div>
-<div class="win" id="wn">
-  <div class="top"><button class="bk" onclick="wn.classList.remove('on')">←</button><div class="av g" style="width:38px;height:38px" id="ca"></div><div><b id="cn">Общий чат TRITROT</b><div style="font-size:12px;color:#00e676" id="st">● в сети</div></div></div>
-  <div class="fd" id="fd"></div>
-  <div class="bar"><button class="btn" style="background:#241616" onclick="pp.classList.add('on')">🎁</button><input class="inp" id="ip" placeholder="Написать..."><button class="btn g" onclick="sn()">➤</button></div>
+<div class="sub">
+  <span>Твой код: <b style="color:#ff6b00;font-size:14px" id="myid">...</b></span>
+  <span id="st" style="color:#997a7a">ожидание связи</span>
+</div>
+<div class="fd" id="fd"><div style="text-align:center;color:#997a7a;margin-top:25px">1. Нажми «👤 Ник» и введи имя<br>2. Нажми «🔗 Подключить» и введи код с другого телефона</div></div>
+<div class="bar">
+  <button class="btn" style="background:#241616" onclick="pp.classList.add('on')">🎁</button>
+  <input class="inp" id="ip" placeholder="Написать сообщение..." onkeypress="if(event.key==='Enter')sn()">
+  <button class="btn g" onclick="sn()">➤</button>
 </div>
 <div class="pop" id="pp" onclick="if(event.target===this)pp.classList.remove('on')">
   <div class="sh"><div style="display:flex;justify-content:space-between"><b>🎁 NFT-подарки</b><b style="color:#ff6b00" onclick="pp.classList.remove('on')">Закрыть</b></div>
@@ -53,21 +57,21 @@ body{background:#0f0909;color:#fff;height:100dvh;display:flex;overflow:hidden}
   </div></div>
 </div>
 <script>
-const L=`<svg width="100%" height="100%" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff2a2a"/><stop offset="100%" stop-color="#ff7700"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#g)"/><path d="M125 155h262l-32 60h-69v160l-60 20V215h-69z" fill="#fff"/><polygon points="286,265 345,245 286,315" fill="#ffd6c2"/></svg>`;
-lg.innerHTML=`<div style="width:34px;height:34px">${L}</div>TRITROT`;ca.innerHTML=L;
-const CH="tritrot_live_aakopan043_";
-const rms=[{id:"global",n:"Общий чат TRITROT",a:L,s:"Живой чат с мамой и друзьями"},{id:"nft",n:"NFT Обменник",a:"🎁",s:"Коллекционные подарки"}];
-let cur="global",me=localStorage.getItem("tr_n")||"Артём_"+Math.floor(10+Math.random()*89),ms={};
+const L=`<svg width="32" height="32" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff2a2a"/><stop offset="100%" stop-color="#ff7700"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#g)"/><path d="M125 155h262l-32 60h-69v160l-60 20V215h-69z" fill="#fff"/><polygon points="286,265 345,245 286,315" fill="#ffd6c2"/></svg>`;
+lg.innerHTML=L+"TRITROT";
+let me=localStorage.getItem("tr_n")||"Артём",c=null,ms=[];
 nb.innerText="👤 "+me;
 function setN(){const n=prompt("Твоё имя:",me);if(n&&n.trim()){me=n.trim();localStorage.setItem("tr_n",me);nb.innerText="👤 "+me}}
-ls.innerHTML=rms.map(r=>`<div class="it" onclick="oc('${r.id}')"><div class="av g">${r.a}</div><div><b>${r.n}</b><div style="font-size:13px;color:#997a7a">${r.s}</div></div></div>`).join("");
-function oc(id){cur=id;const r=rms.find(x=>x.id===id);ca.innerHTML=r.a;cn.innerText=r.n;wn.classList.add("on");dr();sy()}
-function dr(){const a=ms[cur]||[];fd.innerHTML=a.length?a.map(m=>{const o=m.u===me;return m.g?`<div class="m ${o?'out':'in'}"><div class="au">${m.u}</div>NFT-подарок:<div class="nft"><div style="font-size:38px">${m.g.e}</div><b>${m.g.n}</b><div style="font-size:11px;color:#ff6b00">${m.g.id}</div></div></div>`:`<div class="m ${o?'out':'in'}"><div class="au">${m.u}</div>${m.x}</div>`}).join(""):"<div style='text-align:center;color:#997a7a;margin-top:20px'>Напиши первым!</div>";fd.scrollTop=fd.scrollHeight}
-async function sy(){try{const r=await fetch(`https://ntfy.sh{CH+cur}/json?poll=1&since=24h`);const t=await r.text();const a=[];t.trim().split("\n").forEach(l=>{try{const d=JSON.parse(l);if(d.message)a.push(JSON.parse(decodeURIComponent(escape(atob(d.message)))))}catch(e){}});ms[cur]=a;dr();st.innerText="● в сети";st.style.color="#00e676"}catch(e){}}
-async function ps(o){ms[cur]=ms[cur]||[];ms[cur].push(o);dr();await fetch(`https://ntfy.sh{CH+cur}`,{method:"POST",body:btoa(unescape(encodeURIComponent(JSON.stringify(o))))});sy()}
-function sn(){const v=ip.value.trim();if(!v)return;if(/бесплатн.*зв[её]зд|раздач.*нфт|http/i.test(v))return alert("🛡 Антиспам TRITROT заблокировал подозрительное сообщение!");ip.value="";ps({u:me,x:v})}
-function gf(e,n){pp.classList.remove("on");ps({u:me,g:{e,n,id:"#"+Math.floor(1000+Math.random()*9000)}})}
-dr();sy();setInterval(sy,2000);
+const code=String(Math.floor(100+Math.random()*899));
+const peer=new Peer("tritrot-"+code);
+peer.on("open",()=>{myid.innerText=code});
+peer.on("connection",x=>{bind(x)});
+function conn(){const k=prompt("Введи 3-значный код с другого телефона:");if(k&&k.trim())bind(peer.connect("tritrot-"+k.trim()))}
+function bind(x){c=x;st.innerText="● на связи!";st.style.color="#00e676";c.on("data",d=>{ms.push(d);dr()})}
+function dr(){fd.innerHTML=ms.map(m=>{const o=m.u===me;return m.g?`<div class="m ${o?'out':'in'}"><div class="au">${m.u}</div>NFT-подарок:<div class="nft"><div style="font-size:38px">${m.g.e}</div><b>${m.g.n}</b><div style="font-size:11px;color:#ff6b00">${m.g.id}</div></div></div>`:`<div class="m ${o?'out':'in'}"><div class="au">${m.u}</div>${m.x}</div>`}).join("");fd.scrollTop=fd.scrollHeight}
+function push(o){ms.push(o);dr();if(c&&c.open)c.send(o)}
+function sn(){const v=ip.value.trim();if(!v)return;ip.value="";push({u:me,x:v})}
+function gf(e,n){pp.classList.remove("on");push({u:me,g:{e,n,id:"#"+Math.floor(1000+Math.random()*9000)}})}
 </script>
 </body>
 </html>
