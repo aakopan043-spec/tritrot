@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>TRITROT</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%23ff2a2a'/><stop offset='100%25' stop-color='%23ff7700'/></linearGradient></defs><rect width='512' height='512' rx='115' fill='url(%23g)'/><path d='M125 155h262l-32 60h-69v160l-60 20V215h-69z' fill='%23fff'/><polygon points='286,265 345,245 286,315' fill='%23ffd6c2'/></svg>">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
 body{background:#0f0909;color:#fff;height:100dvh;display:flex;overflow:hidden}
-.g{background:linear-gradient(135deg,#ff2424,#ff7300)}
+.g{background:linear-gradient(135deg,#ff2a2a,#ff7700)}
 .sb{width:100%;max-width:360px;background:#160e0e;border-right:1px solid #2d1a1a;display:flex;flex-direction:column;height:100%}
 .hd{padding:14px;border-bottom:1px solid #2d1a1a;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:19px}
-.lg{width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;margin-right:8px}
+.brand{display:flex;align-items:center;gap:10px}
 .nick{font-size:12px;background:#241616;border:1px solid #ff6b00;color:#ff9e40;padding:5px 10px;border-radius:14px;cursor:pointer}
 .list{flex:1;overflow-y:auto}
 .it{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid #1f1414;cursor:pointer}
@@ -37,13 +38,19 @@ body{background:#0f0909;color:#fff;height:100dvh;display:flex;overflow:hidden}
 </head>
 <body>
 <div class="sb">
-  <div class="hd"><div><span class="lg g">T</span>TRITROT</div><button class="nick" id="nb" onclick="setNick()">👤 Ник</button></div>
+  <div class="hd">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 512 512"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff2a2a"/><stop offset="100%" stop-color="#ff7700"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#lg)"/><path d="M125 155h262l-32 60h-69v160l-60 20V215h-69z" fill="#fff"/><polygon points="286,265 345,245 286,315" fill="#ffd6c2"/></svg>
+      TRITROT
+    </div>
+    <button class="nick" id="nb" onclick="setNick()">👤 Ник</button>
+  </div>
   <div class="list" id="ls"></div>
 </div>
 <div class="win" id="wn">
-  <div class="top"><button class="bk" onclick="wn.classList.remove('on')">←</button><div class="av g" style="width:38px;height:38px" id="ca">T</div><div><b id="cn">Общий чат TRITROT</b><div style="font-size:12px;color:#00e676" id="st">● подключение...</div></div></div>
+  <div class="top"><button class="bk" onclick="wn.classList.remove('on')">←</button><div class="av g" style="width:38px;height:38px" id="ca">T</div><div><b id="cn">Общий чат TRITROT</b><div style="font-size:12px;color:#00e676" id="st">● в сети</div></div></div>
   <div class="fd" id="fd"></div>
-  <div class="bar"><button class="btn" style="background:#241616" onclick="pp.classList.add('on')">🎁</button><input class="inp" id="ip" placeholder="Написать всем..." onkeypress="if(event.key==='Enter')sn()"><button class="btn g" onclick="sn()">➤</button></div>
+  <div class="bar"><button class="btn" style="background:#241616" onclick="pp.classList.add('on')">🎁</button><input class="inp" id="ip" placeholder="Написать всем..."><button class="btn g" onclick="sn()">➤</button></div>
 </div>
 <div class="pop" id="pp" onclick="if(event.target===this)pp.classList.remove('on')">
   <div class="sh"><div style="display:flex;justify-content:space-between"><b>🎁 NFT-подарки</b><b style="color:#ff6b00;cursor:pointer" onclick="pp.classList.remove('on')">Закрыть</b></div>
@@ -55,21 +62,19 @@ body{background:#0f0909;color:#fff;height:100dvh;display:flex;overflow:hidden}
   </div></div>
 </div>
 <script>
-const URL="https://supabase.co";
-const KEY="sb_publishable_t4u09vDnWyILsD4ewW1ucg_WZQxa-AF";
-const HD={"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"};
-const rooms=[{id:"global",n:"Общий чат TRITROT",a:"T",s:"Живой чат всех пользователей"},{id:"vip",n:"VIP Клуб TRITROT",a:"V",s:"Закрытая комната"},{id:"nft",n:"NFT Обменник",a:"🎁",s:"Дарим и хвастаемся NFT"}];
-let cur="global",me=localStorage.getItem("tr_nick")||"Артём_"+Math.floor(10+Math.random()*89),cache=[];
+const CH="tritrot_aakopan043_live_";
+const rooms=[{id:"global",n:"Общий чат TRITROT",a:"T",s:"Живой чат с мамой и друзьями"},{id:"vip",n:"VIP Клуб TRITROT",a:"V",s:"Закрытая комната"},{id:"nft",n:"NFT Обменник",a:"🎁",s:"Дарим и хвастаемся NFT"}];
+let cur="global",me=localStorage.getItem("tr_nick")||"Артём_"+Math.floor(10+Math.random()*89),msgs=JSON.parse(localStorage.getItem("tr_m")||"{}");
 nb.innerText="👤 "+me;
 function setNick(){const n=prompt("Твоё имя:",me);if(n&&n.trim()){me=n.trim();localStorage.setItem("tr_nick",me);nb.innerText="👤 "+me}}
 ls.innerHTML=rooms.map(r=>`<div class="it" onclick="oc('${r.id}')"><div class="av g">${r.a}</div><div><b>${r.n}</b><div style="font-size:13px;color:#997a7a">${r.s}</div></div></div>`).join("");
-function oc(id){cur=id;const r=rooms.find(x=>x.id===id);ca.innerText=r.a;cn.innerText=r.n;wn.classList.add("on");load()}
-function draw(arr){fd.innerHTML=arr.length?arr.map(m=>{const o=m.u===me;if(m.g){const g=JSON.parse(m.g);return`<div class="m ${o?'out':'in'}"><div class="au">${m.u}</div>NFT-подарок:<div class="nft"><div style="font-size:40px">${g.e}</div><b>${g.n}</b><div style="font-size:11px;color:#ff6b00">${g.id}</div></div></div>`}return`<div class="m ${o?'out':'in'}"><div class="au">${m.u}</div>${m.x}</div>`}).join(""):"<div style='text-align:center;color:#997a7a;margin-top:20px'>Чат пуст. Напиши первым!</div>";fd.scrollTop=fd.scrollHeight}
-async function load(){try{const r=await fetch(`${URL}?room=eq.${cur}&order=id.asc`,{headers:HD});if(!r.ok)throw new Error(r.status);cache=await r.json();st.innerText="● онлайн (Supabase)";st.style.color="#00e676";draw(cache)}catch(e){st.innerText="⚠ "+e.message;st.style.color="#ff4d4d"}}
-async function sendData(obj){obj.room=cur;cache.push(obj);draw(cache);await fetch(URL,{method:"POST",headers:HD,body:JSON.stringify(obj)});load()}
-function sn(){if(!ip.value.trim())return;const t=ip.value.trim();ip.value="";sendData({u:me,x:t})}
-function gf(e,n){pp.classList.remove("on");sendData({u:me,g:JSON.stringify({e,n,id:"#"+Math.floor(1000+Math.random()*9000)})})}
-load();setInterval(load,2000);
+function oc(id){cur=id;const r=rooms.find(x=>x.id===id);ca.innerText=r.a;cn.innerText=r.n;wn.classList.add("on");draw();sync()}
+function draw(){const arr=msgs[cur]||[];fd.innerHTML=arr.length?arr.map(m=>{const o=m.u===me;return m.g?`<div class="m ${o?'out':'in'}"><div class="au">${m.u}</div>NFT-подарок:<div class="nft"><div style="font-size:40px">${m.g.e}</div><b>${m.g.n}</b><div style="font-size:11px;color:#ff6b00">${m.g.id}</div></div></div>`:`<div class="m ${o?'out':'in'}"><div class="au">${m.u}</div>${m.x}</div>`}).join(""):"<div style='text-align:center;color:#997a7a;margin-top:20px'>Чат пуст. Напиши первым!</div>";fd.scrollTop=fd.scrollHeight}
+async function sync(){try{const r=await fetch(`https://ntfy.sh{CH+cur}/json?poll=1&since=24h`);const txt=await r.text();const lines=txt.trim().split("\n").filter(Boolean);const arr=[];lines.forEach(l=>{try{const d=JSON.parse(l);if(d.message)arr.push(JSON.parse(d.message))}catch(e){}});if(arr.length){msgs[cur]=arr;localStorage.setItem("tr_m",JSON.stringify(msgs));draw()}st.innerText="● в сети";st.style.color="#00e676"}catch(e){}}
+async function push(obj){msgs[cur]=msgs[cur]||[];msgs[cur].push(obj);localStorage.setItem("tr_m",JSON.stringify(msgs));draw();await fetch(`https://ntfy.sh{CH+cur}`,{method:"POST",body:JSON.stringify(obj)})}
+function sn(){if(!ip.value.trim())return;const t=ip.value.trim();ip.value="";push({u:me,x:t})}
+function gf(e,n){pp.classList.remove("on");push({u:me,g:{e,n,id:"#"+Math.floor(1000+Math.random()*9000)}})}
+draw();sync();setInterval(sync,2000);
 </script>
 </body>
 </html>
